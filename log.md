@@ -135,3 +135,4 @@ This document maintains a chronological record of our investigation, mathematica
 - References: six works that had not been opened (Brézis 1972 and 1973, Cabannes 1978 and 1981, Cabot 2008, Haraux 1978) were taken out of the list; the facts are quoted from Haraux (2026) and Baji, Cabot and Díaz (2007), and the paper says so. All nine works now listed were opened.
 - Read Cabannes (1981) and Chapter III of Brézis (1972) and put both back into the list (now eleven works). The stopping time of triangular strings follows from Cabannes (1981), Section 4; Proposition 9 is a special case of his Section 3.
 - Renamed the Lean modules to `StringStopping` and `StringStoppingAlgebra` and shortened the statement on contributions; both projects and `ConsistencyCheck.lean` build again. No mathematical change.
+- Added the redacted session records with tool calls in `trace/full/` and corrected `trace/README.md` (2026-12-29, v1.0.1). Paper, programs and Lean code are unchanged.
