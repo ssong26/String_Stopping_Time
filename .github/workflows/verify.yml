@@ -1,0 +1,52 @@
+name: Verify
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: pip install -r requirements.txt
+      - run: sh run_checks.sh
+  lean:
+    name: Lean (${{ matrix.dir }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: [lean, lean_algebra]
+    defaults:
+      run:
+        shell: bash
+        working-directory: ${{ matrix.dir }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install elan
+        run: |
+          set -euo pipefail
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - if: matrix.dir == 'lean'
+        run: lake exe cache get
+      - name: Build and check the axioms printed by the build
+        run: |
+          set -euo pipefail
+          lake build 2>&1 | tee "$RUNNER_TEMP/build.log"
+          grep -q "depends on axioms" "$RUNNER_TEMP/build.log"
+          if grep -qE "sorryAx|declaration uses|ofReduceBool" "$RUNNER_TEMP/build.log"; then exit 1; fi
+      - name: Check that the hypotheses are consistent
+        if: matrix.dir == 'lean'
+        run: |
+          set -euo pipefail
+          lake env lean ConsistencyCheck.lean 2>&1 | tee "$RUNNER_TEMP/consistency.log"
+          if grep -qE "sorryAx|ofReduceBool" "$RUNNER_TEMP/consistency.log"; then exit 1; fi

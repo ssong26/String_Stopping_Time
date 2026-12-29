@@ -1,0 +1,10 @@
+High-speed C adversarial search (L=1.0, 12 restarts x 800 iters = 9,600 evals each)
+-------------------------------------------------------------------------------------------------
+amp= 0.10 | N= 64 | max T=  0.2266 | 2x fine T=  0.2344 | 2*amp=  0.20 | 2*amp+L=  1.20 | T - 2*amp=+0.0344
+amp= 0.25 | N= 64 | max T=  0.6094 | 2x fine T=  0.6133 | 2*amp=  0.50 | 2*amp+L=  1.50 | T - 2*amp=+0.1133
+amp= 0.50 | N= 64 | max T=  1.2266 | 2x fine T=  1.2344 | 2*amp=  1.00 | 2*amp+L=  2.00 | T - 2*amp=+0.2344
+amp= 0.75 | N= 64 | max T=  1.7344 | 2x fine T=  1.7422 | 2*amp=  1.50 | 2*amp+L=  2.50 | T - 2*amp=+0.2422
+amp= 1.00 | N= 64 | max T=  2.0000 | 2x fine T=  1.9922 | 2*amp=  2.00 | 2*amp+L=  3.00 | T - 2*amp=-0.0078
+amp= 1.50 | N= 64 | max T=  3.1016 | 2x fine T=  3.1172 | 2*amp=  3.00 | 2*amp+L=  4.00 | T - 2*amp=+0.1172
+amp= 2.00 | N= 64 | max T=  3.9922 | 2x fine T=  3.9961 | 2*amp=  4.00 | 2*amp+L=  5.00 | T - 2*amp=-0.0039
+amp= 3.00 | N= 64 | max T=  5.9922 | 2x fine T=  5.9922 | 2*amp=  6.00 | 2*amp+L=  7.00 | T - 2*amp=-0.0078

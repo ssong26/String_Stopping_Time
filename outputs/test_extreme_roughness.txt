@@ -1,0 +1,12 @@
+Stress-testing extreme rough / non-BV initial data (L=1.0, ||P0||_inf = 1.0)
+--------------------------------------------------------------------------------
+Initial datum                              |    N=256 |    N=512 |   N=1024
+--------------------------------------------------------------------------------
+Constant velocity u1 = 1 (P0 = +-1)        |   1.9980 |   1.9990 |   1.9995
+Cantor-set indicator (depth 8)             |   1.0312 |   1.0342 |   1.0405
+Weierstrass sum_{k=1..12} 0.7^k sin(3^k pi x) |   1.0234 |   1.0068 |   1.0078
+Rademacher random +-1 (i.i.d. per cell)    |   1.8223 |   1.9180 |   1.9478
+Saturated parabola + 0.5*Rademacher +-1    |   1.0449 |   1.0293 |   1.0244
+Sparse spikes (1% cells +1, 1% cells -1)   |   1.0059 |   1.0137 |   1.0059
+Chirp sign(sin(1 / (x + 0.002)))           |   1.2793 |   1.2832 |   1.2832
+Const velocity u1 = 0.75 (P0 = +-0.75)     |   1.7480 |   1.7490 |   1.7495

@@ -1,0 +1,20 @@
+import StringStopping.Basic
+import StringStopping.Envelopes
+import StringStopping.SpeedsAndSymmetry
+import StringStopping.GapDecay
+import StringStopping.MainTheorem
+
+-- Axiom audit: verify zero `sorry` and zero custom axioms on the main formalized theorems.
+#print axioms StringStopping.CharacteristicSolution.two_label_comparison
+#print axioms StringStopping.CharacteristicSolution.p_cutoff_equivalence_U
+#print axioms StringStopping.CharacteristicSolution.p_cutoff_equivalence_V
+#print axioms StringStopping.CharacteristicSolution.envelope_speeds_U
+#print axioms StringStopping.CharacteristicSolution.envelope_speeds_V
+#print axioms StringStopping.CharacteristicSolution.envelope_symmetry_U
+#print axioms StringStopping.CharacteristicSolution.envelope_symmetry_V
+#print axioms StringStopping.L1_translation_tendsto_zero
+#print axioms StringStopping.CharacteristicSolution.gap_decay_outside_B
+#print axioms StringStopping.CharacteristicSolution.diagonal_collapse
+#print axioms StringStopping.CharacteristicSolution.explicit_stopping_time_upper_bound
+#print axioms StringStopping.proposition8_constant_velocity_bracket
+#print axioms StringStopping.proposition8_asymptotic_sharpness

@@ -1,0 +1,6 @@
+name = "StringStoppingAlgebra"
+version = "0.1.0"
+defaultTargets = ["StringStoppingAlgebra"]
+
+[[lean_lib]]
+name = "StringStoppingAlgebra"
