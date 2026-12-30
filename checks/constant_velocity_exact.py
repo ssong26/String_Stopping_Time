@@ -39,10 +39,9 @@ for c in [F(k, 40) for k in range(1, 140)] + [F(1, 2) + F(1, 1000), F(3, 2) + F(
         if t <= 2 * h or min(x, 1 - x) <= 2 * h: continue
         box = u(c, t + h, x) + u(c, t - h, x) - u(c, t, x + h) - u(c, t, x - h)
         v = (u(c, t + h, x) - u(c, t - h, x)) / (2 * h)
-        v1 = (u(c, t + 2 * h, x) - u(c, t, x)) / (2 * h)
         f = -box / h**2
         assert abs(f) <= 1, (c, t, x, f)
-        if v > 2 * h: assert f == 1 or v1 != v and f >= -1, (c, t, x, v, f)
+        if v > 2 * h: assert f == 1, (c, t, x, v, f)
         if v < -2 * h: assert f == -1, (c, t, x, v, f)
         if t > T(c) + h: assert v == 0
         tested += 1; moving += v != 0
