@@ -7,19 +7,16 @@
 
   Formalized results mirroring `paper/stopping_time.tex`:
     Section 1: `P_0` norm identity `max |u+v| |u-v| = |u| + |v|`, oscillation bound,
-               exact algebraic chain of Theorem 1 (eq. (3)), and `R ↓ min(Δ, P)` limit.
+               and the last inequality of Theorem 1 (eq. (3)).
     Section 2: Maximal monotone `Sgn` graph (`InSgn`), equivalence with `|f| ≤ 1 ∧ f*z = |z|`,
                monotonicity of `Sgn`, Lemma 2 (Range Preservation) integrand non-positivity,
                and Lemma 3 (Two-Label Comparison) pointwise sign step.
-    Section 3: Lemma 4 (`P`-Cutoff Equivalence) — complete dominating-witness proof for both
-               upper (`U`) and lower (`V`) envelopes in both regimes `R > Δ` and `R > P`.
-    Section 4: Lemma 7 (Gap Decay Outside `B`) — complete pointwise proof of `W_1 + W_2 ≤ -2`,
+    Section 3: Lemma 4: contribution of a ray that has not started yet.
+    Section 4: Lemma 7 (Gap Decay Outside `B`): pointwise proof of `W_1 + W_2 ≤ -2`,
                disjointness of contact sets `S_V ∩ S_U = ∅`, and `L^1`-translation indicator bound.
     Section 5: Covering of `(0, L)` by the two symmetry diagonals (`x = 0` and `x = L`)
-               yielding `W(t+x, t-x) = 0` and `u_t = 0` for all `t ≥ s_* + L/2`.
-    Section 6: Proposition 8 (Constant-Velocity Lower Bound & Sharpness) — reflection
-               involution, ceiling bound `2c - L < T ≤ 2c + 5L/2`, and explicit asymptotic
-               squeeze `T/c → 2`, `T/osc(P_0) → 1`.
+               yielding `W(t+x, t-x) = 0` for `t ≥ osc(P_0) + min(x, L-x)`.
+    Section 6: Proposition 8: the formulas of the three stages agree where they meet.
     Section 7: Proposition 9 (Parabolic Exact Family recurrence & `+L` jump), Rankine-Hugoniot
                flux balance across `x = t` (`W^{1,∞}` check), and exact soundness of the
                discrete characteristic update (range preservation, odd-friction conservation,
@@ -164,41 +161,10 @@ theorem osc_le_two_mul_norm {M_neg M_pos M : Rat}
     M_pos - M_neg ≤ 2 * M := by
   grind
 
-/-- Exact algebraic form of `s_* + L/2` at the limit `R = min(Δ, P)`. -/
-theorem bound_at_cutoff (L osc : Rat) :
-    let P := 2 * L
-    let Δ := 2 * osc
-    let R := rmin Δ P
-    let s_star := (R + P + Δ) / 2
-    s_star + L / 2 = osc + rmin osc L + (3 / 2 : Rat) * L := by
-  simp only
-  unfold rmin
-  split <;> split <;> grind
-
-/-- Complete inequality chain of Theorem 1 (eq. (3) in `stopping_time.tex`). -/
+/-- Last inequality of Theorem 1 (eq. (3) in `stopping_time.tex`). -/
 theorem theorem1_bound_chain {L osc M : Rat} (hosc : osc ≤ 2 * M) :
-    osc + rmin osc L + (3 / 2 : Rat) * L ≤ osc + (5 / 2 : Rat) * L ∧
-    osc + (5 / 2 : Rat) * L ≤ 2 * M + (5 / 2 : Rat) * L := by
-  constructor
-  · have h : rmin osc L ≤ L := rmin_le_right osc L
-    grind
-  · grind
-
-/-- Passage to the limit `R ↓ min(Δ, P)`: if `T ≤ (R + P + Δ + L)/2` for every `R > min(Δ, P)`,
-    then `T ≤ osc + min(osc, L) + (3/2) L`. -/
-theorem limit_R_down_to_min {L osc T : Rat}
-    (h : ∀ R : Rat, rmin (2 * osc) (2 * L) < R → T ≤ (R + 2 * L + 2 * osc + L) / 2) :
-    T ≤ osc + rmin osc L + (3 / 2 : Rat) * L := by
-  by_cases hle : T ≤ osc + rmin osc L + (3 / 2 : Rat) * L
-  · exact hle
-  · have hgt : osc + rmin osc L + (3 / 2 : Rat) * L < T := by grind
-    let ε := T - (osc + rmin osc L + (3 / 2 : Rat) * L)
-    let R := rmin (2 * osc) (2 * L) + ε
-    have hR : rmin (2 * osc) (2 * L) < R := by grind
-    have hT := h R hR
-    have hmin : rmin (2 * osc) (2 * L) = 2 * rmin osc L := by
-      unfold rmin; split <;> split <;> grind
-    grind
+    osc + L / 2 ≤ 2 * M + L / 2 := by
+  grind
 
 /-! ## Section 2: Sign Graph `Sgn`, Monotonicity, and Lemmas 2–3 Core -/
 
@@ -278,169 +244,15 @@ theorem two_label_comparison_deriv_nonpos
   have hmono := inSgn_mono h_inc_y h_inc_a hgt
   grind
 
-/-! ## Section 3: Lemma 4 (`P`-Cutoff Equivalence) — Exact Dominating-Witness Proof -/
+/-! ## Section 3: Lemma 4, Rays That Have Not Started Yet -/
 
-/-- Exact integer floor division helper: for `D > 0` and `x > D`, there exists `k ≥ 1`
-    such that `0 ≤ x - k * D ≤ D`. -/
-private theorem exists_nat_fold {x D : Rat} (hD : 0 < D) (hx : D < x) :
-    ∃ k : Nat, 1 ≤ k ∧ 0 ≤ x - (k : Rat) * D ∧ x - (k : Rat) * D ≤ D := by
-  have hD_ne : D ≠ 0 := by grind
-  have hq : 1 < x / D := by
-    have hpos : 0 < (x - D) / D := rat_div_pos (by grind) hD
-    rw [rat_sub_div, rat_div_self hD_ne] at hpos
-    grind
-  let kf : Int := (x / D).floor
-  have hkf_le : (kf : Rat) ≤ x / D := Rat.floor_le (x / D)
-  have hkf_gt : x / D < (kf : Rat) + 1 := by
-    have h := Rat.lt_floor_add_one (x / D)
-    rw [Rat.intCast_add] at h
-    exact h
-  have hkf_ge1 : (1 : Int) ≤ kf := by
-    by_cases h : (1 : Int) ≤ kf
-    · exact h
-    · have hle : kf ≤ 0 := by omega
-      have hle_rat : (kf : Rat) ≤ (0 : Int) := rat_int_cast_le hle
-      have h0 : ((0 : Int) : Rat) = 0 := by decide
-      grind
-  refine ⟨kf.toNat, ?_, ?_, ?_⟩
-  · omega
-  · have hcast : ((kf.toNat : Nat) : Rat) = (kf : Rat) := by
-      have : (kf.toNat : Int) = kf := Int.toNat_of_nonneg (by omega)
-      rw [← Rat.intCast_natCast, this]
-    rw [hcast]
-    have hmul : (kf : Rat) * D ≤ (x / D) * D := by
-      have : 0 ≤ (x / D - (kf : Rat)) * D := Rat.mul_nonneg (by grind) (by grind)
-      grind
-    have hcancel : (x / D) * D = x := rat_div_mul_cancel x hD_ne
-    grind
-  · have hcast : ((kf.toNat : Nat) : Rat) = (kf : Rat) := by
-      have : (kf.toNat : Int) = kf := Int.toNat_of_nonneg (by omega)
-      rw [← Rat.intCast_natCast, this]
-    rw [hcast]
-    have hmul : (x / D) * D < ((kf : Rat) + 1) * D := by
-      have : 0 < ((kf : Rat) + 1 - x / D) * D := Rat.mul_pos (by grind) hD
-      grind
-    have hcancel : (x / D) * D = x := rat_div_mul_cancel x hD_ne
-    grind
-
-/-- **Lemma 4 (`P`-Cutoff Equivalence) for the upper envelope `U`**:
-    For every `(s, p)` with `s + p > R > min(Δ, P)` and every `y` with `y + p > 0`,
-    there exists a cutoff witness `y'` with `|y' - s| ≤ R` and `y' + p > 0` such that
-    `A y p - |y - s| ≤ A y' p - |y' - s|`. -/
-theorem p_cutoff_equivalence_U
-    {A : Rat → Rat → Rat} {M_neg M_pos P R s p y : Rat}
-    (hP : 0 < P)
-    (hR : rmin (M_pos - M_neg) P < R)
-    (hdom : R < s + p)
-    (hy_dom : 0 < y + p)
-    (hrange : ∀ a b, 0 ≤ a + b → M_neg ≤ A a b ∧ A a b ≤ M_pos)
-    (hper : ∀ a b (k : Int), A (a + (k : Rat) * P) (b - (k : Rat) * P) = A a b)
-    (hlip : ∀ a q1 q2, 0 ≤ a + q1 → 0 ≤ a + q2 → rabs (A a q1 - A a q2) ≤ rabs (q1 - q2)) :
-    ∃ y' : Rat, rabs (y' - s) ≤ R ∧ 0 < y' + p ∧
-      A y p - rabs (y - s) ≤ A y' p - rabs (y' - s) := by
-  by_cases h_in : rabs (y - s) ≤ R
-  · exact ⟨y, h_in, hy_dom, by grind⟩
-  · have h_out : R < rabs (y - s) := by grind
-    by_cases hRΔ : M_pos - M_neg < R
-    · -- Case 1: `R > Δ = M_pos - M_neg`; witness `y' = s`
-      have hM : M_neg ≤ M_pos := by
-        have := hrange y p (by grind)
-        grind
-      have hRpos : 0 < R := by grind
-      have hsp_pos : 0 < s + p := by grind
-      have hAy := (hrange y p (by grind)).2
-      have hAs := (hrange s p (by grind)).1
-      have h0 : (0 : Rat) ≤ 0 := by grind
-      refine ⟨s, ?_, hsp_pos, ?_⟩
-      · rw [show s - s = 0 by grind, rabs_of_nonneg h0]; grind
-      · rw [show s - s = 0 by grind, rabs_of_nonneg h0]; grind
-    · -- Case 2: `R > P`
-      have hRP : P < R := by
-        unfold rmin at hR
-        split at hR <;> grind
-      by_cases hylt : y < s
-      · -- Subcase 2a: `y < s - R < s - P`, fold rightward `y' = y + k * P`
-        have hys_abs : rabs (y - s) = s - y := by rw [rabs_of_nonpos (by grind)]; grind
-        have hdist : P < s - y := by rw [hys_abs] at h_out; grind
-        rcases exists_nat_fold hP hdist with ⟨k, hk1, hlo, hhi⟩
-        let y' : Rat := y + (k : Rat) * P
-        have hy'_dist : rabs (y' - s) = (s - y) - (k : Rat) * P := by
-          have : y' - s = -((s - y) - (k : Rat) * P) := by grind
-          rw [this, rabs_neg, rabs_of_nonneg hlo]
-        have hy'_le_R : rabs (y' - s) ≤ R := by rw [hy'_dist]; grind
-        have hkP_pos : 0 < (k : Rat) * P := Rat.mul_pos (rat_nat_cast_pos hk1) hP
-        have hy'_dom : 0 < y' + p := by grind
-        have hper_eq : A y' p = A y (p + (k : Rat) * P) := by
-          have h1 := hper y (p + (k : Rat) * P) (k : Int)
-          have hcast : ((k : Int) : Rat) = (k : Rat) := Rat.intCast_natCast k
-          rw [hcast] at h1
-          have h2 : p + (k : Rat) * P - (k : Rat) * P = p := by grind
-          rw [h2] at h1
-          exact h1
-        have hlip_step := hlip y (p + (k : Rat) * P) p (by grind) (by grind)
-        have hlip_rhs : rabs ((p + (k : Rat) * P) - p) = (k : Rat) * P := by
-          have : (p + (k : Rat) * P) - p = (k : Rat) * P := by grind
-          rw [this, rabs_of_nonneg (by grind)]
-        rw [hlip_rhs] at hlip_step
-        have hlip_lb := (rabs_le_iff _ _).mp hlip_step
-        refine ⟨y', hy'_le_R, hy'_dom, ?_⟩
-        rw [hper_eq, hy'_dist, hys_abs]
-        grind
-      · -- Subcase 2b: `y > s + R > s + P`, fold leftward `y' = y - k * P`
-        have hys_abs : rabs (y - s) = y - s := rabs_of_nonneg (by grind)
-        have hdist : P < y - s := by grind
-        rcases exists_nat_fold hP hdist with ⟨k, hk1, hlo, hhi⟩
-        let y' : Rat := y - (k : Rat) * P
-        have hy'_dist : rabs (y' - s) = (y - s) - (k : Rat) * P := by
-          have : y' - s = (y - s) - (k : Rat) * P := by grind
-          rw [this, rabs_of_nonneg hlo]
-        have hy'_le_R : rabs (y' - s) ≤ R := by rw [hy'_dist]; grind
-        have hkP_pos : 0 < (k : Rat) * P := Rat.mul_pos (rat_nat_cast_pos hk1) hP
-        have hy'_dom : 0 < y' + p := by grind
-        have hper_eq : A y' p = A y (p - (k : Rat) * P) := by
-          let nk : Int := -(k : Int)
-          have h1 := hper y (p - (k : Rat) * P) nk
-          have hcast : (nk : Rat) = -(k : Rat) := by
-            simp [nk, Rat.intCast_neg, Rat.intCast_natCast]
-          rw [hcast] at h1
-          have h2 : p - (k : Rat) * P - -(k : Rat) * P = p := by grind
-          have h3 : y + -(k : Rat) * P = y' := by grind
-          rw [h2, h3] at h1
-          exact h1
-        have hlip_step := hlip y (p - (k : Rat) * P) p (by grind) (by grind)
-        have hlip_rhs : rabs ((p - (k : Rat) * P) - p) = (k : Rat) * P := by
-          have : (p - (k : Rat) * P) - p = -((k : Rat) * P) := by grind
-          rw [this, rabs_neg, rabs_of_nonneg (by grind)]
-        rw [hlip_rhs] at hlip_step
-        have hlip_lb := (rabs_le_iff _ _).mp hlip_step
-        refine ⟨y', hy'_le_R, hy'_dom, ?_⟩
-        rw [hper_eq, hy'_dist, hys_abs]
-        grind
-
-/-- **Lemma 4 (`P`-Cutoff Equivalence) for the lower envelope `V`** (by negating `A`). -/
-theorem p_cutoff_equivalence_V
-    {A : Rat → Rat → Rat} {M_neg M_pos P R s p y : Rat}
-    (hP : 0 < P)
-    (hR : rmin (M_pos - M_neg) P < R)
-    (hdom : R < s + p)
-    (hy_dom : 0 < y + p)
-    (hrange : ∀ a b, 0 ≤ a + b → M_neg ≤ A a b ∧ A a b ≤ M_pos)
-    (hper : ∀ a b (k : Int), A (a + (k : Rat) * P) (b - (k : Rat) * P) = A a b)
-    (hlip : ∀ a q1 q2, 0 ≤ a + q1 → 0 ≤ a + q2 → rabs (A a q1 - A a q2) ≤ rabs (q1 - q2)) :
-    ∃ y' : Rat, rabs (y' - s) ≤ R ∧ 0 < y' + p ∧
-      A y' p + rabs (y' - s) ≤ A y p + rabs (y - s) := by
-  have hR' : rmin (-M_neg - (-M_pos)) P < R := by
-    have : -M_neg - (-M_pos) = M_pos - M_neg := by grind
-    rw [this]; exact hR
-  rcases p_cutoff_equivalence_U (A := fun a b => -A a b) (M_neg := -M_pos) (M_pos := -M_neg)
-      hP hR' hdom hy_dom
-      (fun a b hab => by have := hrange a b hab; grind)
-      (fun a b k => by simp [hper a b k])
-      (fun a q1 q2 h1 h2 => by
-        have h := hlip a q1 q2 h1 h2
-        have : -A a q1 - -A a q2 = -(A a q1 - A a q2) := by grind
-        rw [this, rabs_neg]; exact h) with ⟨y', h1, h2, h3⟩
-  exact ⟨y', h1, h2, by grind⟩
+/-- `eq:notyet`: for `y + p < 0 ≤ s + p` the label `y` contributes `2P_0(y) - (s + p) ≤ M_+`. -/
+theorem contribution_before_start {P0y Mp s p y : Rat}
+    (hM : 2 * P0y ≤ Mp) (hsp : 0 ≤ s + p) (hy : y + p < 0) :
+    (2 * P0y - (y + p)) - rabs (y - s) = 2 * P0y - (s + p) ∧
+    (2 * P0y - (y + p)) - rabs (y - s) ≤ Mp := by
+  rw [rabs_of_nonpos (by grind)]
+  constructor <;> grind
 
 /-! ## Section 4: Lemma 7 (Gap Decay Outside `B`) & `L^1`-Translation Indicator Bound -/
 
@@ -519,33 +331,25 @@ theorem disjoint_indicator_bound {SV SU : Rat → Prop}
 
 /-! ## Section 5: Covering of `(0, L)` by Both Symmetry Diagonals (Theorem 1 Finale) -/
 
-/-- Monotonicity + vanishing at `(s_*, s_*)` and `(s_* + L, s_* - L)` forces `W(t+x, t-x) = 0`
-    everywhere on `[s_* + L/2, ∞) × (0, L)` and keeps `(t+x, t-x)` inside `{s + p > R + P}`. -/
+/-- Monotonicity + vanishing at `(ω, ω)` and `(ω + L, ω - L)` forces `W(t+x, t-x) = 0`
+    for `t ≥ ω + min(x, L - x)`. -/
 theorem strip_covering_zero_gap
-    {W : Rat → Rat → Rat} {L R P Δ : Rat}
-    (hL : 0 < L) (hΔ : 0 < Δ)
-    (hW_nonneg : ∀ s p, 0 ≤ W s p)
-    (hW_mono : ∀ s1 p1 s2 p2, s1 ≤ s2 → p1 ≤ p2 → W s2 p2 ≤ W s1 p1)
-    (hdiag0 : W ((R + P + Δ) / 2) ((R + P + Δ) / 2) = 0)
-    (hdiagL : W ((R + P + Δ) / 2 + L) ((R + P + Δ) / 2 - L) = 0) :
-    let s_star := (R + P + Δ) / 2
-    ∀ t x : Rat, s_star + L / 2 ≤ t → 0 < x → x < L →
-      W (t + x) (t - x) = 0 ∧ R + P < (t + x) + (t - x) := by
-  intro s_star t x ht hx0 hxL
-  constructor
-  · by_cases hmid : x ≤ L / 2
-    · have hs : s_star ≤ t + x := by grind
-      have hp : s_star ≤ t - x := by grind
-      have hle : W (t + x) (t - x) ≤ W s_star s_star := hW_mono s_star s_star (t + x) (t - x) hs hp
-      have h0 := hW_nonneg (t + x) (t - x)
-      grind
-    · have hs : s_star + L ≤ t + x := by grind
-      have hp : s_star - L ≤ t - x := by grind
-      have hle : W (t + x) (t - x) ≤ W (s_star + L) (s_star - L) :=
-        hW_mono (s_star + L) (s_star - L) (t + x) (t - x) hs hp
-      have h0 := hW_nonneg (t + x) (t - x)
-      grind
-  · grind
+    {W : Rat → Rat → Rat} {L ω : Rat}
+    (hω : 0 ≤ ω)
+    (hW_nonneg : ∀ s p, 0 ≤ s + p → 0 ≤ W s p)
+    (hW_mono : ∀ s1 p1 s2 p2, 0 ≤ s1 + p1 → s1 ≤ s2 → p1 ≤ p2 → W s2 p2 ≤ W s1 p1)
+    (hdiag0 : W ω ω = 0) (hdiagL : W (ω + L) (ω - L) = 0) :
+    ∀ t x : Rat, 0 < x → x < L → ω + rmin x (L - x) ≤ t → W (t + x) (t - x) = 0 := by
+  intro t x hx0 hxL ht
+  have hmin : 0 ≤ rmin x (L - x) := by unfold rmin; split <;> grind
+  have h0 := hW_nonneg (t + x) (t - x) (by grind)
+  by_cases hmid : x ≤ L - x
+  · have hr : rmin x (L - x) = x := by unfold rmin; split <;> grind
+    have hle := hW_mono ω ω (t + x) (t - x) (by grind) (by grind) (by grind)
+    grind
+  · have hr : rmin x (L - x) = L - x := by unfold rmin; split <;> grind
+    have hle := hW_mono (ω + L) (ω - L) (t + x) (t - x) (by grind) (by grind) (by grind)
+    grind
 
 /-- When `W(s, p) = 0` and `U(s, p) = U(p, s)` with `V ≤ A ≤ U`, we get `A(s, p) = A(p, s)`
     and hence `u_t = (A(s, p) - A(p, s)) / 4 = 0`. -/
@@ -559,56 +363,36 @@ theorem zero_gap_implies_zero_velocity
     (A_sp - A_ps) / 4 = 0 := by
   grind
 
-/-! ## Section 6: Proposition 8 (Constant-Velocity Lower Bound & Asymptotic Sharpness) -/
+/-! ## Section 6: Proposition 8 (Constant Initial Velocity), Joins Between the Stages
 
-/-- The reflection `J_t(s) = 2t - s` is an involution reversing the offset from `t`. -/
-theorem reflection_involution (t s : Rat) :
-    (2 * t - (2 * t - s) = s) ∧ ((2 * t - s) - t = -(s - t)) := by
+Notation of the paper: `a = L/2`, `r = min(x, L-x)`, `q = a r - r^2/2`, `J_β(z) = β z - z^2/2`. -/
+
+/-- `J_β(z) = β z - z^2/2`. -/
+def J (β z : Rat) : Rat := β * z - z * z / 2
+
+/-- `q(x) = x (L - x) / 2 = a r - r^2 / 2` with `a = L/2`, for `r = x` and for `r = L - x`. -/
+theorem profile_eq (L x : Rat) :
+    x * (L - x) / 2 = J (L / 2) x ∧ x * (L - x) / 2 = J (L / 2) (L - x) := by
+  unfold J; constructor <;> grind
+
+/-- End of the first stage = start of the second one: `J_c(r) = q + (c - a) r`. -/
+theorem first_to_second (a c r : Rat) : J c r = J a r + (c - a) * r := by
+  unfold J; grind
+
+/-- End of the second stage = start of the third one:
+    `q - b r = a^2/2 - a b + J_b(a - r)`. -/
+theorem second_to_third (a b r : Rat) : J a r - b * r = a * a / 2 - a * b + J b (a - r) := by
+  unfold J; grind
+
+/-- End of the third stage for `b > a`: zero displacement, and velocity `b - a = c - L`. -/
+theorem third_to_first {L c a b : Rat} (ha : a = L / 2) (hb : b = c - a) :
+    a * a / 2 - a * b + J b a = 0 ∧ b - a = c - L := by
+  unfold J; constructor <;> grind
+
+/-- The durations add up: `3a + b = c + L` if the motion ends in the third stage, and `4a = 2L`. -/
+theorem durations {L c a b : Rat} (ha : a = L / 2) (hb : b = c - a) :
+    3 * a + b = c + L ∧ 4 * a = 2 * L := by
   constructor <;> grind
-
-/-- **Proposition 8 (Constant-Velocity Bracket)**:
-    Given `0 = H(nL) ≥ c - nL/2` for `n = ⌈T/L⌉` (satisfying `T ≤ nL < T + L`)
-    and the Theorem 1 upper bound `T ≤ 2c + (5/2)L`, we have `2c - L < T ≤ 2c + (5/2)L`. -/
-theorem proposition8_bracket {L c T nL : Rat}
-    (hH : 0 ≥ c - nL / 2)
-    (hnL_lt : nL < T + L)
-    (hupper : T ≤ 2 * c + (5 / 2 : Rat) * L) :
-    2 * c - L < T ∧ T ≤ 2 * c + (5 / 2 : Rat) * L := by
-  constructor <;> grind
-
-/-- **Asymptotic sharpness ratios**: `2 - L/c < T/c ≤ 2 + (5/2)(L/c)` and
-    `1 - L/(2c) < T/(2c) ≤ 1 + (5/4)(L/c)` for all `c > 0`, proving `T/c → 2` and `T/osc(P_0) → 1`. -/
-theorem proposition8_asymptotic_ratios {L c T : Rat}
-    (hc : 0 < c)
-    (hlb : 2 * c - L < T)
-    (hub : T ≤ 2 * c + (5 / 2 : Rat) * L) :
-    (2 - L / c < T / c ∧ T / c ≤ 2 + (5 / 2 : Rat) * (L / c)) ∧
-    (1 - L / (2 * c) < T / (2 * c) ∧ T / (2 * c) ≤ 1 + (5 / 4 : Rat) * (L / c)) := by
-  have hc_ne : c ≠ 0 := by grind
-  have h1 : 2 - L / c < T / c := by
-    have hdiff : 0 < (T - (2 * c - L)) / c := rat_div_pos (by grind) hc
-    have hrew : (T - (2 * c - L)) / c = T / c - (2 * c) / c + L / c := by
-      rw [rat_sub_div, rat_sub_div]; grind
-    have hcc : (2 * c) / c = 2 := by
-      rw [rat_mul_div_assoc, rat_div_self hc_ne]; grind
-    grind
-  have h2 : T / c ≤ 2 + (5 / 2 : Rat) * (L / c) := by
-    have hdiff : 0 ≤ (2 * c + (5 / 2 : Rat) * L - T) / c := rat_div_nonneg (by grind) hc
-    have hrew : (2 * c + (5 / 2 : Rat) * L - T) / c =
-        (2 * c) / c + ((5 / 2 : Rat) * L) / c - T / c := by
-      rw [rat_sub_div, rat_add_div]
-    have hcc : (2 * c) / c = 2 := by
-      rw [rat_mul_div_assoc, rat_div_self hc_ne]; grind
-    have h52 : ((5 / 2 : Rat) * L) / c = (5 / 2 : Rat) * (L / c) := by
-      rw [rat_mul_div_assoc]
-    grind
-  have h3 : 1 - L / (2 * c) < T / (2 * c) := by
-    rw [rat_div_two_mul T c hc_ne, rat_div_two_mul L c hc_ne]
-    grind
-  have h4 : T / (2 * c) ≤ 1 + (5 / 4 : Rat) * (L / c) := by
-    rw [rat_div_two_mul T c hc_ne]
-    grind
-  exact ⟨⟨h1, h2⟩, ⟨h3, h4⟩⟩
 
 /-! ## Section 7: Proposition 9 (Parabolic Family), Rankine–Hugoniot Check, & Discrete Scheme -/
 
@@ -710,17 +494,19 @@ end StringStoppingAlgebra
 -- Axiom audit: verify zero `sorry` and zero custom axioms on all main theorems.
 #print axioms StringStoppingAlgebra.max_abs_sum_diff
 #print axioms StringStoppingAlgebra.theorem1_bound_chain
-#print axioms StringStoppingAlgebra.limit_R_down_to_min
 #print axioms StringStoppingAlgebra.inSgn_iff_mul_eq_abs
 #print axioms StringStoppingAlgebra.range_preservation_integrand_nonpos
 #print axioms StringStoppingAlgebra.two_label_comparison_deriv_nonpos
-#print axioms StringStoppingAlgebra.p_cutoff_equivalence_U
-#print axioms StringStoppingAlgebra.p_cutoff_equivalence_V
+#print axioms StringStoppingAlgebra.contribution_before_start
 #print axioms StringStoppingAlgebra.gap_decay_outside_B
 #print axioms StringStoppingAlgebra.disjoint_indicator_bound
 #print axioms StringStoppingAlgebra.strip_covering_zero_gap
-#print axioms StringStoppingAlgebra.proposition8_bracket
-#print axioms StringStoppingAlgebra.proposition8_asymptotic_ratios
+#print axioms StringStoppingAlgebra.zero_gap_implies_zero_velocity
+#print axioms StringStoppingAlgebra.profile_eq
+#print axioms StringStoppingAlgebra.first_to_second
+#print axioms StringStoppingAlgebra.second_to_third
+#print axioms StringStoppingAlgebra.third_to_first
+#print axioms StringStoppingAlgebra.durations
 #print axioms StringStoppingAlgebra.parabolic_haraux_and_jump
 #print axioms StringStoppingAlgebra.rankine_hugoniot_small_velocity
 #print axioms StringStoppingAlgebra.discreteStep_sound

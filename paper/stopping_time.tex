@@ -22,9 +22,9 @@
 \begin{abstract}
 We consider an elastic string of length $L$ with fixed ends, unit wave speed and unit dry (Coulomb) friction, $u_{tt}-u_{xx}+\Sgn(u_t)\ni0$. Haraux proved that the string can stop in finite time only if the initial slope $u_0'$ and the initial velocity $u_1$ are bounded, and Zhang and Cui proved that every string with such data does stop. Their proof gives no estimate of the stopping time. We prove an explicit one. Extend $u_0'$ evenly and $u_1$ oddly with period $2L$, and let $\osc(P_0)$ be the essential oscillation of $P_0=u_0'+u_1$. Then the string is at rest from the time
 \[
-\osc(P_0)+\min\bigl(\osc(P_0),L\bigr)+\tfrac32L\;\le\;2\,\bigl\|\,|u_0'|+|u_1|\,\bigr\|_{L^\infty(0,L)}+\tfrac52L
+\osc(P_0)+\tfrac12L\;\le\;2\,\bigl\|\,|u_0'|+|u_1|\,\bigr\|_{L^\infty(0,L)}+\tfrac12L
 \]
-at the latest. No bound on the variation of the data is assumed. The coefficient of $\osc(P_0)$ for large data cannot be lowered: by a result of Cabannes, triangular strings released from rest stop exactly at the time $\osc(P_0)$, and we show that a string with constant initial velocity $c$ moves at least until the time $2c-L$. The proof uses the characteristic envelopes of Zhang and Cui. The new step is a quantitative one: the gap between the upper and the lower envelope closes at rate at least $2$ along the two lines of symmetry. The main part of the proof, from the characteristic form of the equation and the bounds on its solution to the closing of the gap, has been verified in Lean~4.
+at the latest. No bound on the variation of the data is assumed. Neither the coefficients nor the additive constant can be lowered, even for large data only: a string with constant initial velocity $c>0$ stops exactly at the time $c+L\lceil c/L-\frac12\rceil$, and as $c$ decreases to $(k+\frac12)L$, $k=0,1,2,\dots$, the difference between this time and $\osc(P_0)+\frac12L=2c+\frac12L$ tends to zero. The proof uses the characteristic envelopes of Zhang and Cui and shows that the gap between the upper and the lower envelope closes at rate at least $2$ along the two lines of symmetry. The first version of this paper contained the bound with a larger additive constant. The optimal constant, and the stopping time for constant initial velocity, were found by a reviewer of that version. The main part of the proof of the upper bound, from the characteristic form of the equation and the bounds on its solution to the closing of the gap, has been verified in Lean~4.
 \end{abstract}
 
 \section{Introduction}
@@ -38,7 +38,7 @@ Haraux proved in 1978 that every solution converges to an equilibrium, and asked
 \begin{equation}\label{eq:haraux}
 \Tstop \ge \max\bigl(\|u_0'\|_{L^\infty(0,L)},\, \|u_1\|_{L^\infty(0,L)}\bigr) - \frac{L}{2}
 \end{equation}
-whenever it stops. He left open whether boundedness of $u_0'$ and $u_1$ is sufficient. This question was posed as Problem PC-90986 on Physics Commons by Zhang and Cui \cite{ZC8862}, who proved explicit stopping times under additional assumptions: $(\lceil K\rceil+1)L$ if the derivative of the periodic function $P_0$ defined below is bounded from one side by $K\ge0$ in absolute value, and a larger bound, which depends on the energy and on the spacing of the jumps, if $P_0$ is Lipschitz between finitely many jumps. Further sufficient conditions were found by Soga \cite{Soga} and by Zhang and Cui \cite{ZC9706,ZC9720}. Zhang and Cui \cite{ZC9736} then proved that every string with bounded $u_0'$ and $u_1$ stops. Their proof encloses the solution between two functions that are $1$-Lipschitz in each characteristic coordinate, and concludes by contradiction from averages over long times. It gives no bound on the stopping time, and the problem page lists the existence of an explicit bound as open.
+whenever it stops. He left open whether boundedness of $u_0'$ and $u_1$ is sufficient. This question was posed as Problem PC-90986 on Physics Commons by Zhang and Cui \cite{ZC8862}, who proved explicit stopping times under additional assumptions: $(\lceil K\rceil+1)L$ if the derivative of the periodic function $P_0$ defined below is bounded from one side by $K\ge0$ in absolute value, and a larger bound, which depends on the energy and on the spacing of the jumps, if $P_0$ is Lipschitz between finitely many jumps. Further sufficient conditions were found by Soga \cite{Soga} and by Zhang and Cui \cite{ZC9706,ZC9720}. Zhang and Cui \cite{ZC9736} then proved that every string with bounded $u_0'$ and $u_1$ stops. Their proof encloses the solution between two functions that are $1$-Lipschitz in each characteristic coordinate, and concludes by contradiction from averages over long times. It gives no bound on the stopping time, and the problem page listed the existence of an explicit bound as open.
 
 We give such a bound. Extend $u_0'$ evenly and $u_1$ oddly as $2L$-periodic functions on $\mathbb{T}_{2L}:=\mathbb{R}/2L\mathbb{Z}$, and define
 \[
@@ -54,17 +54,20 @@ For a.e.\ $x\in(0,L)$ the values of $P_0$ at $x$ and $-x$ are $u_0'(x)\pm u_1(x)
 Let $L>0$, $u_0\in W^{1,\infty}(0,L)\cap H_0^1(0,L)$ and $u_1\in L^\infty(0,L)$. Then
 \begin{equation}\label{eq:bound}
 \Tstop
-\le \osc(P_0) + \min\bigl(\osc(P_0),\,L\bigr) + \frac{3}{2}L
-\le \osc(P_0) + \frac{5}{2}L
-\le 2\bigl\|\,|u_0'|+|u_1|\,\bigr\|_{L^\infty(0,L)} + \frac{5}{2}L.
+\le \osc(P_0) + \frac{L}{2}
+\le 2\bigl\|\,|u_0'|+|u_1|\,\bigr\|_{L^\infty(0,L)} + \frac{L}{2}.
 \end{equation}
 \end{theorem}
 
-\begin{remark}[The leading coefficient]\label{rem:sharpness}
-For a string released from rest in the shape of a triangle with slopes $\alpha>0$ and $-\beta<0$, we have $\Tstop=\alpha+\beta$. This follows from the work of Cabannes \cite[Section~4]{Cabannes1981} and is stated in this form in \cite[Section~1]{Haraux2026a}: if $\alpha+\beta\le L$, the string stops at the time $\alpha+\beta$; otherwise it is at rest at the time $L$ in the shape of a triangle for which the sum of the slopes is smaller by $L$, and the motion starts again. Here $P_0=u_0'$ takes only the values $\alpha$ and $-\beta$, so $\Tstop=\osc(P_0)$, and $\Tstop=2\|P_0\|_{L^\infty}$ if $\alpha=\beta$. Hence the coefficients $1$ of $\osc(P_0)$ and $2$ of the norm in the last two bounds of \eqref{eq:bound} cannot be lowered. Proposition~\ref{prop:constvel-lb} gives a second family with this property, with a short proof: for $u_0=0$ and $u_1\equiv c>0$ we have $2c-L<\Tstop\le2c+\frac52L$. What remains open is the best additive constant; see Section~\ref{sec:sharpness}.
+Version~1.0 of this paper contained the weaker bound $\Tstop\le\osc(P_0)+\min(\osc(P_0),L)+\frac32L$ and named $\frac12L$ as the likely value of the best additive constant. The bound \eqref{eq:bound} was found by the reviewer of that version on Physics Commons \cite{Review}. It is included here with the reviewer's consent.
+
+\begin{remark}[Optimality]\label{rem:sharpness}
+Let $u_0=0$ and $u_1\equiv c>0$. Then $\osc(P_0)=2\|P_0\|_{L^\infty}=2c$, and Proposition~\ref{prop:constvel}, also due to \cite{Review}, gives $\Tstop=\osc(P_0)+\frac L2-\varepsilon$ for $c=(k+\frac12)L+\varepsilon$ with $k=0,1,2,\dots$ and $0<\varepsilon\le L$. Hence, if $\Tstop\le a\osc(P_0)+b$ holds for all data with sufficiently large $\osc(P_0)$, then $a\ge1$, and $b\ge\frac L2$ if $a=1$. Equality in \eqref{eq:bound} does not occur for these data; at $c=(k+\frac12)L$ itself, where $\Tstop$ jumps, $\Tstop=\osc(P_0)-\frac L2$. In the same way the constants $2$ and $\frac L2$ of the last bound in \eqref{eq:bound} are optimal.
+
+That the coefficient of $\osc(P_0)$ cannot be smaller than $1$ follows already from the work of Cabannes. For a string released from rest in the shape of a triangle with slopes $\alpha>0$ and $-\beta<0$, we have $\Tstop=\alpha+\beta$ \cite[Section~4]{Cabannes1981}; the result is stated in this form in \cite[Section~1]{Haraux2026a}. If $\alpha+\beta\le L$, the string stops at the time $\alpha+\beta$; otherwise it is at rest at the time $L$ in the shape of a triangle for which the sum of the slopes is smaller by $L$, and the motion starts again. Here $P_0=u_0'$ takes only the values $\alpha$ and $-\beta$, so $\Tstop=\osc(P_0)$.
 \end{remark}
 
-\paragraph{Outline and relation to earlier work.} Section~\ref{sec:char} writes the equation in characteristic coordinates. The comparison of two characteristics (Lemma~\ref{lem:twolabel}) is due to Zhang and Cui \cite{ZC8862}, and so are the two envelopes, their speeds (Lemma~\ref{lem:speeds}) and their symmetry (Lemma~\ref{lem:sym}) in Section~\ref{sec:env}, which are taken from \cite{ZC9736}. We include the proofs, so that the paper can be read independently. Three steps are new. Lemma~\ref{lem:pcutoff} shows by periodicity that the envelopes do not change if the points that compete in their definition are restricted to a distance slightly larger than $\min(2\osc(P_0),2L)$; this keeps the additive constant bounded for large data. Lemma~\ref{lem:gapdecay} shows that the gap $W$ between the envelopes satisfies $W_1+W_2\le-2$ outside a product set on which the solution touches different envelopes at the two reflected points. The proof of Theorem~\ref{thm:main} in Section~\ref{sec:gap} shows that this product set does not matter in the limit along the lines $x=0$ and $x=L$, because translations are continuous in $L^1$. So $W$ vanishes there after an explicit time, and by monotonicity everywhere shortly afterwards.
+\paragraph{Outline and relation to earlier work.} Section~\ref{sec:char} writes the equation in characteristic coordinates. The comparison of two characteristics (Lemma~\ref{lem:twolabel}) is due to Zhang and Cui \cite{ZC8862}. Section~\ref{sec:env} introduces two envelopes of the solution. They are those of Zhang and Cui \cite{ZC9736}, and so are their speeds (Lemma~\ref{lem:speeds}) and their symmetry (Lemma~\ref{lem:sym}); we include the proofs, so that the paper can be read independently. In \cite{ZC9736}, and in version~1.0 of this paper, the envelopes were used only after a waiting time, because a characteristic that starts later than the others can disturb them when it enters. In \cite{Review} the characteristics are extended to times before their start in such a way that they never disturb the envelopes. The envelopes then have all their properties from the initial time on. This removes the waiting time and gives the optimal constant. Section~\ref{sec:gap} contains the quantitative step. The gap $W$ between the envelopes satisfies $W_1+W_2\le-2$ outside a product set on which the solution touches different envelopes at the two reflected points (Lemma~\ref{lem:gapdecay}), and this product set does not matter in the limit along the lines $x=0$ and $x=L$, because translations are continuous in $L^1$. So $W$ vanishes there from the time $\osc(P_0)$ on, and by monotonicity everywhere at most the time $\frac L2$ later. Section~\ref{sec:sharpness} treats two examples.
 
 \section{Characteristic coordinates}\label{sec:char}
 
@@ -122,143 +125,171 @@ Monotonicity of $\Sgn$ and \eqref{eq:char-inc} give $\partial_2 A(y,p)-\partial_
 
 \section{The envelopes}\label{sec:env}
 
-Fix any $R>\min(\Delta,P)$. On the open half-plane $\{s+p>R\}$, define the envelopes
-\begin{equation}\label{eq:env}
-U(s,p) := \sup_{y\in\mathcal{S},\; y>-p} \bigl(A(y,p)-|y-s|\bigr), \qquad
-V(s,p) := \inf_{y\in\mathcal{S},\; y>-p} \bigl(A(y,p)+|y-s|\bigr).
+For $y\in\mathcal S$ the function $A(y,\cdot)$ is defined on $[-y,\infty)$. We extend it to $\mathbb R$ in two ways:
+\begin{equation}\label{eq:ext}
+A^{\pm}(y,p):=\begin{cases}A(y,p),& y+p\ge0,\\ 2P_0(y)\mp(y+p),& y+p<0.\end{cases}
 \end{equation}
+Since $A(y,-y)=2P_0(y)$, both $A^+(y,\cdot)$ and $A^-(y,\cdot)$ are $1$-Lipschitz on $\mathbb R$. Before the ray starts, that is, for $p<-y$, $A^+$ decreases with slope $-1$ and $A^-$ increases with slope $+1$. Moreover $A^\pm(y+P,p-P)=A^\pm(y,p)$. On the closed half-plane $H:=\{(s,p):s+p\ge0\}$ define the envelopes
+\begin{equation}\label{eq:env}
+U(s,p) := \sup_{y\in\mathcal{S}} \bigl(A^+(y,p)-|y-s|\bigr), \qquad
+V(s,p) := \inf_{y\in\mathcal{S}} \bigl(A^-(y,p)+|y-s|\bigr),
+\end{equation}
+and put $W:=U-V$. Replacing $u$ by $-u$ replaces $A$, $A^\pm$, $P_0$, $U$, $V$, $M_\pm$ by $-A$, $-A^\mp$, $-P_0$, $-V$, $-U$, $-M_\mp$. So it is enough to prove the statements on $U$.
 
-\begin{lemma}[Restriction to nearby points]\label{lem:pcutoff}
-For every $(s,p)$ with $s+p>R$,
-\[
-U(s,p) = \sup_{y\in\mathcal{S},\; |y-s|\le R} \bigl(A(y,p)-|y-s|\bigr), \qquad
-V(s,p) = \inf_{y\in\mathcal{S},\; |y-s|\le R} \bigl(A(y,p)+|y-s|\bigr).
-\]
+\begin{lemma}[Properties of the envelopes]\label{lem:env}
+\begin{enumerate}
+\item[(a)] $M_-\le V\le U\le M_+$ on $H$, and $V(s,p)\le A(s,p)\le U(s,p)$ if $s\in\mathcal S$. If $s+p=0$, then $U(s,p)=M_+$ and $V(s,p)=M_-$.
+\item[(b)] $U$ and $V$ are $1$-Lipschitz in $s$ and in $p$, and invariant under $(s,p)\mapsto(s+P,p-P)$.
+\item[(c)] For $s\in\mathcal S$ the functions $p\mapsto U(s,p)-A(s,p)$ and $p\mapsto A(s,p)-V(s,p)$ are nonincreasing on $[-s,\infty)$. For every $s\in\mathbb R$ the function $p\mapsto W(s,p)$ is nonincreasing on $[-s,\infty)$.
+\end{enumerate}
 \end{lemma}
 \begin{proof}
-Since $s+p>R$, $|y-s|\le R$ implies $y+p>0$, so the cutoff supremum $U_{\mathrm{cut}}(s,p)$ satisfies $U_{\mathrm{cut}}(s,p)\le U(s,p)$. Conversely, let $y\in\mathcal{S}$ satisfy $y>-p$ and $|y-s|>R$.
-\begin{itemize}
-\item If $R>\Delta$, then $|y-s|>\Delta$ implies $A(y,p)-|y-s|<M_+-\Delta=M_-\le U_{\mathrm{cut}}(s,p)$ (taking $y'\to s$ in $\mathcal{S}$), so such $y$ never increase the supremum.
-\item If $R>P$ and $y<s-P$, set $k:=\lfloor(s-y)/P\rfloor\ge 1$ and $y':=y+kP\in(s-P,s]\cap\mathcal{S}$. Then $|y'-s|=|y-s|-kP\le P<R$, $p+kP>p>-y$, and by $P$-periodicity $A(y',p)=A(y,p+kP)$ and $1$-Lipschitzness of $A(y,\cdot)$ on $[-y,\infty)$,
-\[
-A(y',p)-|y'-s| = A(y,p+kP)-(|y-s|-kP) \ge A(y,p)-kP-|y-s|+kP = A(y,p)-|y-s|.
-\]
-\item If $R>P$ and $y>s+P$, set $k:=\lfloor(y-s)/P\rfloor\ge 1$ and $y':=y-kP\in[s,s+P)\cap\mathcal{S}$. Then $|y'-s|=|y-s|-kP\le P<R$, $y+(p-kP)=y'+p\ge s+p>R>P>0$ (so $p-kP>-y$), and
-\[
-A(y',p)-|y'-s| = A(y,p-kP)-(|y-s|-kP) \ge A(y,p)-kP-|y-s|+kP = A(y,p)-|y-s|.
-\]
-\end{itemize}
-Negating $A$ gives the corresponding equality for $V$.
+Let $(s,p)\in H$ and $y\in\mathcal S$. If $y\ge-p$, then $A^+(y,p)-|y-s|\le M_+$ by Lemma~\ref{lem:range}. If $y<-p$, then $y<s$ and
+\begin{equation}\label{eq:notyet}
+A^+(y,p)-|y-s|=2P_0(y)-(y+p)-(s-y)=2P_0(y)-(s+p)\le M_+ .
+\end{equation}
+So $U\le M_+$, and (b) holds because the index set in \eqref{eq:env} depends neither on $s$ nor on $p$ and is $P$-periodic. The choice $y=s$ gives $U(s,p)\ge A(s,p)$ for $s\in\mathcal S$, and in the same way $V(s,p)\le A(s,p)$. Hence $V\le U$ for $s\in\mathcal S$, and by continuity, letting $s'\downarrow s$ in $\mathcal S$, for all $s$. If $s+p=0$, then \eqref{eq:notyet} gives $U(s,p)\ge 2P_0(y)$ for every $y\in\mathcal S$ with $y<s$. Since $\mathcal S$ and $P_0$ are periodic and $\mathcal S$ has full measure, the supremum of these values is at least $\esssup2P_0=M_+$. This proves (a).
+
+(c) Let $s,y\in\mathcal S$ and $D(p):=A^+(y,p)-|y-s|-A(s,p)$ for $p\ge-s$. On the part of $[-s,\infty)$ where $p<-y$, $A^+(y,\cdot)$ has slope $-1$ and $A(s,\cdot)$ has slope at least $-1$, so $D$ is nonincreasing. On the rest, $p\ge\max(-s,-y)$ and $D_+$ is nonincreasing by Lemma~\ref{lem:twolabel}. So $D_+$ is nonincreasing on $[-s,\infty)$. Since $U-A\ge0$, we have $U(s,p)-A(s,p)=\sup_{y\in\mathcal S}D_+(p)$, which is nonincreasing as a supremum of nonincreasing functions. The sum of the two functions in (c) is $W(s,\cdot)$, and this extends to all $s$ by continuity.
 \end{proof}
 
-From \eqref{eq:env} and Lemma~\ref{lem:pcutoff}, on $\{s+p>R\}$: $U$ and $V$ are $1$-Lipschitz in $s$ (the index set $y>-p$ is independent of $s$) and $1$-Lipschitz in $p$ (the index set $|y-s|\le R$ is independent of $p$ with $y+p>0$), hence jointly Lipschitz; $M_-\le V\le U\le M_+$; $V(s,p)\le A(s,p)\le U(s,p)$ for $s\in\mathcal{S}$; both envelopes satisfy $U(s+P,p-P)=U(s,p)$ and $V(s+P,p-P)=V(s,p)$; and taking the supremum in Lemma~\ref{lem:twolabel} over $|y-s|\le R$ shows that $p\mapsto U(s,p)-A(s,p)$ and $p\mapsto A(s,p)-V(s,p)$ are nonincreasing on $(R-s,\infty)$ for each $s\in\mathcal{S}$. By continuity, $W:=U-V\in[0,\Delta]$ is nonincreasing in $p$.
-
 \begin{lemma}[Speeds of the envelopes, \cite{ZC9736}]\label{lem:speeds}
-For every fixed $s\in\mathbb{R}$ and a.e.\ $p>R-s$,
+For every fixed $s\in\mathbb{R}$ and a.e.\ $p>-s$,
 \begin{equation}\label{eq:speeds}
 U(s,p)>A(p,s)\implies U_2(s,p)=-1, \qquad V(s,p)<A(p,s)\implies V_2(s,p)=+1.
 \end{equation}
 \end{lemma}
 \begin{proof}
-Set $h(q):=A(q,s)$ (measurable in $q>R-s$). Take a Lebesgue point $p>R-s$ of $h$ where $U(s,\cdot)$ is differentiable and $U(s,p)>h(p)+4\eta$ ($\eta>0$). For $0<\delta<\min(\eta/2,1)$, Lemma~\ref{lem:pcutoff} yields $y\in\mathcal{S}$ with $|y-s|\le R$ such that $B_y(q):=A(y,q)-|y-s|$ satisfies $B_y(p+\delta)>U(s,p+\delta)-\delta^2$ (note $y+q\ge y+p>0$ on $[p,p+\delta]$ and $\delta^2<\delta<\eta/2$). For small $\delta$, $1$-Lipschitzness of $B_y$ and $U$ gives $B_y(q)>h(p)+2\eta$ on $[p,p+\delta]$. Outside a set $E_\delta\subset[p,p+\delta]$ of measure $o(\delta)$, $h(q)\le h(p)+\eta$; for a.e.\ $q\in[p,p+\delta]\setminus E_\delta$ (with $q\in\mathcal{S}$),
+Set $h(q):=A(q,s)$ for $q>-s$; this function is measurable and essentially bounded. Take a Lebesgue point $p>-s$ of $h$ at which $U(s,\cdot)$ is differentiable and $U(s,p)>h(p)+4\eta$ for some $\eta>0$. For $0<\delta<\min(\eta/2,1)$ choose $y\in\mathcal{S}$ such that $B_y(q):=A^+(y,q)-|y-s|$ satisfies $B_y(p+\delta)>U(s,p+\delta)-\delta^2$. Here $y$ depends on $\delta$. For $q\in[p,p+\delta]$, the Lipschitz continuity of $B_y$ and $U(s,\cdot)$ gives
 \[
-A(y,q)=B_y(q)+|y-s| > h(q)+\eta+|y-s| = A(q,s)+|y-s|+\eta \ge A(q,y)+\eta > A(q,y),
+B_y(q)>U(s,p)-2\delta-\delta^2>h(p)+4\eta-3\delta>h(p)+2\eta .
 \]
-so $B_y'(q)=\partial_2 A(y,q)=-1$ by \eqref{eq:char-inc}, while $B_y'\le 1$ on $E_\delta$. Integrating over $[p,p+\delta]$ yields $U(s,p+\delta)-\delta^2<B_y(p+\delta)\le U(s,p)-\delta+o(\delta)$, forcing $U_2(s,p)=-1$. Negating $A$ gives the assertion for $V$.
+Let $E_\delta:=\{q\in[p,p+\delta]:h(q)>h(p)+\eta\}$. This set does not depend on $y$, and $|E_\delta|=o(\delta)$ as $\delta\downarrow0$. We claim that $B_y'(q)=-1$ for a.e.\ $q\in[p,p+\delta]\setminus E_\delta$. If $q<-y$, this holds by \eqref{eq:ext}. If $q>-y$ and $q\in\mathcal S$, then $A(q,\cdot)$ is $1$-Lipschitz on $[-q,\infty)$, which contains $s$ and $y$, so
+\[
+A(y,q)=B_y(q)+|y-s| > h(q)+\eta+|y-s| = A(q,s)+|y-s|+\eta \ge A(q,y)+\eta,
+\]
+and $B_y'(q)=\partial_2 A(y,q)=-1$ for a.e.\ such $q$ by \eqref{eq:char-inc}. On $E_\delta$ we have $B_y'\le 1$ a.e. Integration over $[p,p+\delta]$ yields
+\[
+U(s,p+\delta)-\delta^2<B_y(p+\delta)\le B_y(p)-\delta+2|E_\delta|\le U(s,p)-\delta+o(\delta).
+\]
+Hence $U_2(s,p)\le-1$, and equality holds because $U(s,\cdot)$ is $1$-Lipschitz.
 \end{proof}
 
 \begin{lemma}[Symmetry, \cite{ZC9736}]\label{lem:sym}
-For all $(s,p)$ with $s+p>R+P$, $U(s,p)=U(p,s)$ and $V(s,p)=V(p,s)$.
+$U(s,p)=U(p,s)$ and $V(s,p)=V(p,s)$ for all $(s,p)\in H$.
 \end{lemma}
 \begin{proof}
-Fix $(s,p)$ with $s+p>R+P$, and let $j\in\mathbb{Z}$ be maximal with $q:=s+jP\le p$. Then $s+q>s+p-P>R$, and periodicity gives $U(q,s)=U(s+jP,q-jP)=U(s,q)$. On $[q,p]$, both $r\mapsto U(s,r)$ and $r\mapsto U(r,s)$ are $1$-Lipschitz. Wherever $U(s,r)>U(r,s)$, we have $U(s,r)>A(r,s)$ for a.e.\ $r$, so $U_2(s,r)=-1$ a.e.\ by Lemma~\ref{lem:speeds}, while $U_1(r,s)\ge -1$ a.e. Thus $\frac{d}{dr}(U(s,r)-U(r,s))_+\le 0$ a.e.\ on $[q,p]$, giving $U(s,p)\le U(p,s)$. Interchanging $s,p$ gives equality; negation gives $V(s,p)=V(p,s)$.
+Fix $s\in\mathbb R$ and put $g(r):=U(s,r)-U(r,s)$ for $r\ge-s$. This function is Lipschitz, and $g(-s)=M_+-M_+=0$ by Lemma~\ref{lem:env}(a). For a.e.\ $r>-s$ we have $r\in\mathcal S$ and $U(r,s)\ge A(r,s)$. So if $g(r)>0$, then $U(s,r)>A(r,s)$ and, for a.e.\ such $r$, $U_2(s,r)=-1$ by Lemma~\ref{lem:speeds}, while $U_1(r,s)\ge -1$. Thus $(g_+)'\le 0$ a.e., and $g\le0$ on $[-s,\infty)$. This is $U(s,p)\le U(p,s)$ for all $(s,p)\in H$. Interchanging $s$ and $p$ gives equality.
 \end{proof}
 
-Consequently, on $\{s+p>R+P\}$, $W:=U-V\in[0,\Delta]$ is jointly Lipschitz, symmetric, $P$-periodic, and nonincreasing in both variables ($W_1\le 0$, $W_2\le 0$ a.e.), and by Lemmas~\ref{lem:speeds}--\ref{lem:sym} and Fubini, for a.e.\ $(s,p)\in\{s+p>R+P\}$:
+Consequently $W$ is Lipschitz, symmetric and $P$-periodic on $H$, $0\le W\le\Delta$, and $W$ is nonincreasing in each variable. By Lemmas~\ref{lem:speeds} and~\ref{lem:sym} and Fubini's theorem, for a.e.\ $(s,p)$ with $s+p>0$,
 \begin{equation}\label{eq:all4}
 \begin{aligned}
 U(s,p)>A(s,p)&\implies U_1=-1, &\qquad V(s,p)<A(s,p)&\implies V_1=+1,\\
-U(s,p)>A(p,s)&\implies U_2=-1, &\qquad V(s,p)<A(p,s)&\implies V_2=+1.
+U(s,p)>A(p,s)&\implies U_2=-1, &\qquad V(s,p)<A(p,s)&\implies V_2=+1,
 \end{aligned}
 \end{equation}
+where the derivatives are taken at $(s,p)$. Finally, for $s\in\mathcal S$ the function $A(s,\cdot)-V(s,\cdot)$ is nonnegative, so its derivative is zero wherever it vanishes and is differentiable. With the same argument for $U$ and at the reflected point, for a.e.\ $(s,p)$ with $s+p>0$,
+\begin{equation}\label{eq:contact}
+\begin{aligned}
+A(s,p)=V(s,p)&\implies V_2(s,p)=\partial_2 A(s,p), &\quad A(p,s)=V(p,s)&\implies V_1(s,p)=\partial_2 A(p,s),
+\end{aligned}
+\end{equation}
+and the same holds with $U$ in place of $V$.
 
 \section{Closing of the gap and proof of Theorem~\ref{thm:main}}\label{sec:gap}
 
-Set $t_0:=\frac{R+P}{2}$ and suppose $W(T,T)>0$ for some $T>t_0$. Then $(t_0,T)^2\subset\{s+p>R+P\}$ and $W(s,p)\ge W(T,T)>0$ on $(t_0,T]^2$. Define the Borel sets
+We treat the two lines of symmetry $x=0$ and $x=L$ together. Let $m\in\{0,L\}$, so that $2m\in\{0,P\}$, and suppose that $W(T+m,T-m)>0$ for some $T>0$. Put
 \[
-\widetilde{S}_V := \{s\in(t_0,T)\cap\mathcal{S} : A(s,T)=V(s,T)\}, \qquad
-\widetilde{S}_U := \{s\in(t_0,T)\cap\mathcal{S} : A(s,T)=U(s,T)\}.
+Q:=(m,T+m)\times(-m,T-m)\subset\{s+p>0\}.
 \]
-Because $W(s,T)\ge W(T,T)>0$, $\widetilde{S}_V\cap\widetilde{S}_U=\emptyset$. By monotonicity of $q\mapsto A(s,q)-V(s,q)\ge 0$ and $q\mapsto U(s,q)-A(s,q)\ge 0$, for every $(s,p)\in(t_0,T)^2$ with $s\in\mathcal{S}$: $A(s,p)=V(s,p)\implies s\in\widetilde{S}_V$ and $A(s,p)=U(s,p)\implies s\in\widetilde{S}_U$. Moreover, for each $s\in\mathcal{S}$, the contact slice $\{p\in(t_0,T):A(s,p)=V(s,p)\}$ is either empty or an interval extending to $T$, so $\partial_2 A(s,p)=V_2(s,p)$ for a.e.\ $p$ in that slice. By Fubini and transposition (with $V_1(s,p)=V_2(p,s)$ a.e.), for a.e.\ $(s,p)\in(t_0,T)^2$:
-\[
-A(s,p)=V(s,p)\implies V_2(s,p)=\partial_2 A(s,p), \qquad A(p,s)=V(p,s)\implies V_1(s,p)=\partial_2 A(p,s),
-\]
-and identically with $U$ in place of $V$.
+By monotonicity $W\ge W(T+m,T-m)>0$ on $Q$ and at the points $(s,T-m)$ with $m<s<T+m$. Hence the Borel sets
+\begin{align*}
+S_V &:= \{s\in(m,T+m)\cap\mathcal{S} : A(s,T-m)=V(s,T-m)\}, \\
+S_U &:= \{s\in(m,T+m)\cap\mathcal{S} : A(s,T-m)=U(s,T-m)\}
+\end{align*}
+are disjoint. Let $(s,p)\in Q$. If $s\in\mathcal S$ and $A(s,p)=V(s,p)$, then $s\in S_V$ by Lemma~\ref{lem:env}(a) and~(c). If $p\in\mathcal S$ and $A(p,s)=V(p,s)$, then $A(p+2m,s-2m)=V(p+2m,s-2m)$ by periodicity, and since $p+2m\in(m,T+m)$ and $s-2m\in(-m,T-m)$, we get $p+2m\in S_V$. The same holds with $U$ in place of $V$.
 
 \begin{lemma}[Decay of the gap]\label{lem:gapdecay}
-Let $B:=(\widetilde{S}_V\times\widetilde{S}_U)\cup(\widetilde{S}_U\times\widetilde{S}_V)$. Then $W_1(s,p)+W_2(s,p)\le -2$ for a.e.\ $(s,p)\in(t_0,T)^2\setminus B$.
+Let $B$ be the set of all $(s,p)\in Q$ such that one of the numbers $s$, $p+2m$ lies in $S_V$ and the other one in $S_U$. Then $W_1+W_2\le -2$ a.e.\ on $Q\setminus B$, and $W_1+W_2\le0$ a.e.\ on $Q$.
 \end{lemma}
 \begin{proof}
-At a.e.\ $(s,p)\in(t_0,T)^2\setminus B$:
+The last statement holds because $W$ is nonincreasing in both variables. For a.e.\ $(s,p)\in Q\setminus B$ one of the following cases occurs. The values of the envelopes at $(s,p)$ and $(p,s)$ are equal.
 \begin{itemize}
-\item If $V(s,p)<A(s,p)<U(s,p)$, then \eqref{eq:all4} gives $U_1=-1$, $V_1=+1$, so $W_1=-2$ and $W_1+W_2\le -2$.
-\item If $V(p,s)<A(p,s)<U(p,s)$, then \eqref{eq:all4} gives $U_2=-1$, $V_2=+1$, so $W_2=-2$ and $W_1+W_2\le -2$.
-\item Otherwise $A(s,p)\in\{V(s,p),U(s,p)\}$ and $A(p,s)\in\{V(p,s),U(p,s)\}$. Since $(s,p)\notin B$, only the matched cases occur:
-  \begin{enumerate}
-  \item If $A=V$ at both $(s,p)$ and $(p,s)$, then $U>V=A$ at both points gives $U_1=U_2=-1$ by \eqref{eq:all4}, while derivative coincidence and \eqref{eq:star} give $V_1(s,p)+V_2(s,p)=\partial_2 A(p,s)+\partial_2 A(s,p)=0$; hence $W_1+W_2=-2$.
-  \item If $A=U$ at both $(s,p)$ and $(p,s)$, then $V<U=A$ at both points gives $V_1=V_2=+1$, while $U_1(s,p)+U_2(s,p)=\partial_2 A(p,s)+\partial_2 A(s,p)=0$; hence $W_1+W_2=-2$.\qedhere
-  \end{enumerate}
+\item If $V(s,p)<A(s,p)<U(s,p)$, then \eqref{eq:all4} gives $U_1=-1$, $V_1=+1$, so $W_1=-2$, and $W_2\le0$.
+\item If $V(p,s)<A(p,s)<U(p,s)$, then \eqref{eq:all4} gives $U_2=-1$, $V_2=+1$, so $W_2=-2$, and $W_1\le0$.
+\item If $A=V$ at both $(s,p)$ and $(p,s)$, then $U>A$ at both points and \eqref{eq:all4} gives $U_1=U_2=-1$, while \eqref{eq:contact} and \eqref{eq:star} give $V_1+V_2=\partial_2 A(p,s)+\partial_2 A(s,p)=0$. Hence $W_1+W_2=-2$.
+\item If $A=U$ at both $(s,p)$ and $(p,s)$, then $V<A$ at both points and $V_1=V_2=+1$, while $U_1+U_2=\partial_2 A(p,s)+\partial_2 A(s,p)=0$. Hence $W_1+W_2=-2$.
 \end{itemize}
+In the remaining case $A$ equals $V$ at one of the points $(s,p)$, $(p,s)$ and $U$ at the other one. Then $(s,p)\in B$ by the remarks before the lemma.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
-Fix $t_0<t_1<t_2<T$ and $0<\ell<\min(t_1-t_0,T-t_2)$, and define
+Let $m$ and $T$ be as above, fix $0<t_1<t_2<T$ and $0<\ell<\min(t_1,T-t_2)$, and define
 \[
-\mathcal{K}_\ell(t) := \frac{1}{2\ell}\int_{-\ell}^\ell W(t+x,t-x)\,dx.
+\mathcal{K}_\ell(t) := \frac{1}{2\ell}\int_{-\ell}^\ell W(t+m+x,t-m-x)\,dx .
 \]
-For $(t,x)\in[t_1,t_2]\times[-\ell,\ell]$, $(t+x,t-x)\in(t_0,T)^2$. By Rademacher's theorem, $W$ is differentiable a.e.\ on $(t_0,T)^2$, and since $(t,x)\mapsto(t+x,t-x)$ is a linear diffeomorphism, $\partial_t W(t+x,t-x)=(W_1+W_2)(t+x,t-x)\le -2+2\mathbf{1}_B(t+x,t-x)$ for a.e.\ $(t,x)$ by Lemma~\ref{lem:gapdecay}. By Fubini,
+For $(t,x)\in[t_1,t_2]\times[-\ell,\ell]$ the point $(t+m+x,t-m-x)$ lies in $Q$. The function $W$ is differentiable a.e.\ on $Q$ by Rademacher's theorem, and $(t,x)\mapsto(t+m+x,t-m-x)$ is an invertible affine map. So Lemma~\ref{lem:gapdecay} gives $\partial_t[W(t+m+x,t-m-x)]\le -2+2\,\mathbf{1}_B(t+m+x,t-m-x)$ for a.e.\ $(t,x)$, and
 \[
-\mathcal{K}_\ell(t_2)-\mathcal{K}_\ell(t_1) \le -2(t_2-t_1) + \frac{1}{\ell}\int_{-\ell}^\ell\int_{t_1}^{t_2}\mathbf{1}_B(t+x,t-x)\,dt\,dx.
+\mathcal{K}_\ell(t_2)-\mathcal{K}_\ell(t_1) \le -2(t_2-t_1) + \frac{1}{\ell}\int_{-\ell}^\ell\int_{t_1}^{t_2}\mathbf{1}_B(t+m+x,t-m-x)\,dt\,dx.
 \]
-Because $\widetilde{S}_V\cap\widetilde{S}_U=\emptyset$, we have $\mathbf{1}_{\widetilde{S}_V}(t+x)\mathbf{1}_{\widetilde{S}_U}(t-x)\le|\mathbf{1}_{\widetilde{S}_U}(t-x)-\mathbf{1}_{\widetilde{S}_U}(t+x)|$, whose $t$-integral is bounded by $\|\tau_{2x}\mathbf{1}_{\widetilde{S}_U}-\mathbf{1}_{\widetilde{S}_U}\|_{L^1(\mathbb{R})}\to 0$ as $x\to 0$ (and symmetrically with $\widetilde{S}_V,\widetilde{S}_U$ swapped). Letting $\ell\downarrow 0$ and using continuity of $W$ yields
+If $(s,p)=(t+m+x,t-m-x)\in B$, then one of the numbers $s=t+m+x$ and $p+2m=t+m-x$ lies in $S_U$ and the other one in $S_V$, hence not in $S_U$. So the inner integral is at most
 \[
-W(t_2,t_2) - W(t_1,t_1) \le -2(t_2-t_1).
+\int_{\mathbb R}\bigl|\mathbf 1_{S_U}(t+m+x)-\mathbf 1_{S_U}(t+m-x)\bigr|\,dt ,
 \]
-Since $W(t_1,t_1)\le\Delta$, letting $t_1\downarrow t_0$ and $t_2\uparrow T$ yields $0<W(T,T)\le\Delta-2(T-t_0)$, forcing
+and this tends to $0$ as $x\to0$, because translations are continuous in $L^1(\mathbb R)$. Letting $\ell\downarrow 0$ and using the continuity of $W$ we obtain
 \[
-T < t_0 + \frac{\Delta}{2} = \frac{R+P+\Delta}{2} =: s_*.
+W(t_2+m,t_2-m) - W(t_1+m,t_1-m) \le -2(t_2-t_1).
 \]
-Setting $T=s_*$ gives a contradiction, hence $W(s_*,s_*)=0$.
+Since $W\le\Delta$, letting $t_1\downarrow 0$ and $t_2\uparrow T$ yields $0<W(T+m,T-m)\le\Delta-2T$, that is, $T<\frac12\Delta=\osc(P_0)$. So with $\omega:=\osc(P_0)$ we have
+\[
+W(\omega,\omega)=0,\qquad W(\omega+L,\omega-L)=0 .
+\]
 
-Along the second symmetry diagonal $x=L$ ($s-p=P$), suppose $W(T+L,T-L)>0$ for some $T>t_0$. Then $Q:=(t_0+L,T+L)\times(t_0-L,T-L)\subset\{s+p>R+P\}$. Define the disjoint Borel sets
-\begin{gather*}
-\widehat{S}_V:=\{s\in(t_0+L,T+L)\cap\mathcal{S}:A(s,T-L)=V(s,T-L)\}, \\
-\widehat{S}_U:=\{s\in(t_0+L,T+L)\cap\mathcal{S}:A(s,T-L)=U(s,T-L)\}.
-\end{gather*}
-For $(s,p)\in Q$, $P$-periodicity gives $A(p,s)=A(p+2L,s-2L)$ (and similarly for $U,V$) with $(p+2L,s-2L)\in Q$, so $A(p,s)=V(p,s)\implies p+2L\in\widehat{S}_V$, $A(p,s)=U(p,s)\implies p+2L\in\widehat{S}_U$, and derivative coincidence holds identically via $V_1(s,p)=V_2(p,s)=V_2(p+2L,s-2L)$ and $\partial_2 A(p+2L,s-2L)=\partial_2 A(p,s)$ a.e. Along $(s,p)=(t+L+x,t-L-x)$ we have $p+2L=t+L-x$, so the identical $L^1$-translation argument yields $W(s_*+L,s_*-L)=0$.
-
-By monotonicity of $W\ge 0$, $W\equiv 0$ on $\{s\ge s_*,p\ge s_*\}\cup\{s\ge s_*+L,p\ge s_*-L\}$. For any $t\ge s_*+\frac{L}{2}$ and $x\in(0,L)$: if $x\in(0,L/2]$ then $s=t+x>s_*$ and $p=t-x\ge s_*$; if $x\in[L/2,L)$ then $s=t+x\ge s_*+L$ and $p=t-x>s_*-\frac{L}{2}>s_*-L$. In both cases $W(s,p)=0$ and $s+p>R+P$, so $A(s,p)=U(s,p)=U(p,s)=A(p,s)$ for a.e.\ $(t,x)\in(s_*+\frac{L}{2},\infty)\times(0,L)$. Hence $u_t(t,\cdot)=0$ in $L^2(0,L)$ for a.e.\ $t>s_*+\frac{L}{2}$, and by $u_t\in C([0,\infty);L^2(0,L))$ for all $t\ge s_*+\frac{L}{2}=\frac{R+P+\Delta+L}{2}$. Letting $R\downarrow\min(\Delta,P)$ with $P=2L$ and $\Delta=2\osc(P_0)$ gives \eqref{eq:bound}.
+Let $0<x<L$ and $t\ge\omega+\min(x,L-x)$, and put $s:=t+x$, $p:=t-x$. If $x\le\frac L2$, then $p\ge\omega$ and $s\ge\omega$. If $x>\frac L2$, then $s\ge\omega+L$ and $p\ge\omega+L-2x>\omega-L$. By monotonicity $W(s,p)=0$ in both cases. If moreover $s,p\in\mathcal S$, which holds for a.e.\ $(t,x)$, then $W(p,s)=W(s,p)=0$ and Lemmas~\ref{lem:env}(a) and~\ref{lem:sym} give $A(s,p)=U(s,p)=U(p,s)=A(p,s)$, and so
+\begin{equation}\label{eq:local}
+u_t(t,x)=0\qquad\text{for a.e.\ }(t,x)\text{ with }0<x<L,\ t\ge\osc(P_0)+\min(x,L-x).
+\end{equation}
+In particular $u_t(t,\cdot)=0$ in $L^2(0,L)$ for a.e.\ $t>\omega+\frac{L}{2}$, and by $u_t\in C([0,\infty);L^2(0,L))$ for all $t\ge \omega+\frac{L}{2}$. This is the first inequality in \eqref{eq:bound}. The second one holds because $\osc(P_0)\le2\|P_0\|_{L^\infty}$.
 \end{proof}
 
-\section{Two examples and the additive constant}\label{sec:sharpness}
+\section{Two examples}\label{sec:sharpness}
 
-\begin{proposition}[Constant initial velocity]\label{prop:constvel-lb}
-Let $L>0$, $c>0$, and take $u_0\equiv 0$ and $u_1\equiv c$ on $(0,L)$, so that $\|P_0\|_{L^\infty(\mathbb{T}_{2L})}=c$ and $\osc(P_0)=2c$. Then $T:=\Tstop$ satisfies
+\begin{proposition}[Constant initial velocity, \cite{Review}]\label{prop:constvel}
+Let $c>0$, $u_0\equiv 0$ and $u_1\equiv c$ on $(0,L)$, so that $\osc(P_0)=2\|P_0\|_{L^\infty}=2c$. Then
 \[
-2c - L < T \le 2c + \frac{5}{2}L.
+\Tstop=c+L\Bigl\lceil\frac cL-\frac12\Bigr\rceil .
 \]
-In particular $T/\osc(P_0)\to1$ as $c\to\infty$ for fixed $L$.
+In particular $\Tstop=\osc(P_0)+\frac L2-\varepsilon$ if $c=(k+\frac12)L+\varepsilon$ with $k=0,1,2,\dots$ and $0<\varepsilon\le L$.
 \end{proposition}
 \begin{proof}
-The upper bound is Theorem~\ref{thm:main}. For the lower bound, set $I:=(0,L)\subset\mathbb{T}_{2L}$ and define
+Write $a:=\frac L2$, $r:=\min(x,L-x)\in(0,a]$, $q(x):=\frac12x(L-x)=ar-\frac12r^2$, and $J_\beta(z):=\beta z-\frac12z^2$. We give the solution explicitly.
+
+\emph{First stage, $0\le t\le\min(c,a)$.} Let $u(t,x)=J_c(\min(t,r))$. For $r>t$ we have $u=ct-\frac12t^2$, $u_t=c-t\ge0$ and $u_{xx}=0$, so \eqref{eq:pde} holds with $f=1$. For $r<t$ we have $u=J_c(r)$, $u_t=0$ and $u_{xx}=-1$, so \eqref{eq:pde} holds with $f=-1$. If $c\le a$, then at $t=c$ the velocity is zero a.e., the derivative $u_x$ is continuous, because $J_c'(c)=0$, and $|u_{xx}|\le1$. So the string is in equilibrium. Since $u_t=c-t>0$ on $\{r>t\}$ for $t<c$, we get $\Tstop=c$.
+
+\emph{Second stage, $c>a$, $a\le t\le3a$.} Put $b:=c-a>0$ and $\sigma:=t-a\in[0,L]$. At $t=a$ the first stage ends with $u=J_c(r)=q+br$ and $u_t=0$ a.e. Let
 \[
-H(t) := \frac{1}{L}\int_I \frac{1}{2}A(s,2t-s)\,ds, \qquad t\ge 0.
+u=q+b\max\bigl(-r,\min(r,a-\sigma)\bigr).
 \]
-Substituting $r=\frac{s+q}{2}$ in the ray formula for $A(s,2t-s)$ yields $H(t)=c - \frac{1}{L}\int_0^t\int_I \tilde{f}(r,s-r)\,ds\,dr$, so $H$ is absolutely continuous with $H(0)=c$ and $H'(t) = -\frac{1}{L}\int_I \tilde{f}(t,s-t)\,ds$ for a.e.\ $t>0$. The reflection $J_t(s):=2t-s\pmod{2L}$ is a measure-preserving involution on $\mathbb{T}_{2L}$ satisfying $J_t(s)-t \equiv -(s-t)\pmod{2L}$, so by oddness of $\tilde{f}(t,\cdot)$ the integral over the $J_t$-invariant set $I\cap J_t(I)$ cancels identically. Since $|\tilde{f}|\le 1$,
+The function $(\sigma,x)\mapsto\max(-r,\min(r,a-\sigma))$ is the solution of the wave equation without friction that starts at rest from the triangle $r$. Its time derivative is $-1$ where $r>|a-\sigma|$ and $0$ where $r<|a-\sigma|$. Hence $u_t$ is $-b$ or $0$, and $u_{tt}-u_{xx}=-q''=1$, so \eqref{eq:pde} holds with $f=-1$. At $t=3a$ we have $u=q-br$ and $u_t=0$ a.e.
+
+\emph{Third stage, $c>a$, $3a\le t\le3a+\min(a,b)$.} Put $\sigma:=t-3a$, $z:=a-r\in[0,a)$ and
 \[
-H'(t) = -\frac{1}{L}\int_{I\setminus J_t(I)} \tilde{f}(t,s-t)\,ds \ge -g(t), \qquad g(t) := \frac{1}{L}\bigl|\{s\in I : J_t(s)\notin I\}\bigr|.
+u=\tfrac12a^2-ab+J_b(\max(\sigma,z)).
 \]
-Clearly $g$ is $L$-periodic; for each fixed $s\in I$, as $t$ varies over $[0,L]$, $J_t(s)$ sweeps $\mathbb{T}_{2L}$ once at speed $2$, so Fubini gives $\int_0^L g(t)\,dt = \frac{1}{L}\cdot L\cdot\frac{L}{2}=\frac{L}{2}$. Setting $n:=\lceil T/L\rceil$ gives $H(nL)\ge c - nL/2$. On the other hand, for a.e.\ $t\ge 0$, $H(t)=\frac{1}{L}\int_{I-t}(u_x+u_t)(t,x)\,dx$; since both sides are continuous in $t$ (by $u_x,u_t\in C([0,\infty);L^2(\mathbb{T}_{2L}))$ and strong continuity of translations in $L^2(\mathbb{T}_{2L})$), this identity holds for every $t\ge 0$. At $t=nL\ge T$, $u_t(nL,\cdot)=0$ in $L^2$ and $I-nL$ is either $(0,L)$ or $(-L,0)$ modulo $2L$, on which the even extension $u_x(nL,\cdot)$ integrates to $u(nL,L)-u(nL,0)=0$. Hence $0=H(nL)\ge c - nL/2$, so $2c\le nL < T+L$.
+For $z>\sigma$ this equals $\frac12a^2-ab+b(a-r)-\frac12(a-r)^2=q-br$, so $u_t=0$, $u_{xx}=-1$ and \eqref{eq:pde} holds with $f=-1$; at $\sigma=0$ the displacement and the velocity agree with those at the end of the second stage. For $z<\sigma$ we have $u_t=b-\sigma\ge0$, $u_{tt}=-1$ and $u_{xx}=0$, so \eqref{eq:pde} holds with $f=1$.
+
+If $b\le a$, that is, $a<c\le L$, then at $\sigma=b$ the velocity is zero a.e., $u_x$ is continuous because $J_b'(b)=0$, and $|u_{xx}|\le1$. So the string is in equilibrium. Since $u_t=b-\sigma>0$ on $\{z<\sigma\}$ for $0<\sigma<b$, we get $\Tstop=3a+b=c+L$.
+
+If $b>a$, that is, $c>L$, then at $\sigma=a$, that is, at $t=2L$, we have $u=\frac12a^2-ab+J_b(a)=0$ and $u_t=b-a=c-L>0$. The motion starts again with $c-L$ in place of $c$, and $\Tstop(c)=2L+\Tstop(c-L)$. The formula follows by induction on $\lceil c/L\rceil$: it holds for $c\le L$ by the first and the third stage, and $2L+(c-L)+L\lceil\frac{c-L}L-\frac12\rceil=c+L\lceil\frac cL-\frac12\rceil$.
+
+In each stage $u$ is Lipschitz, vanishes at $x=0$ and $x=L$, and is of class $C^2$ up to the boundary on each side of finitely many lines $x\pm t=\mathrm{const}$ (in the second stage this is d'Alembert's formula). Inside a stage these lines meet only at $x=0$ or $x=L$, and the kink of $r$ at $x=\frac L2$ does not enter: near $x=\frac L2$ the function $u$ depends only on $t$ in the first and the third stage and equals $q+b(a-\sigma)$ in the second. A Lipschitz function of this kind has no concentrated term in $u_{tt}-u_{xx}=4\,\partial_s\partial_pu$ on such lines, because the derivative along the line is the same on both sides. At the ends of the stages the limits from both sides agree, for $u$ in $H_0^1(0,L)$ and for $u_t$ in $L^2(0,L)$. So the functions together satisfy \eqref{eq:pde} with $u\in C([0,\infty);H^1_0(0,L))$ and $u_t\in C([0,\infty);L^2(0,L))$. Here $f$ is bounded and the equation holds in the sense of distributions. By Section~\ref{sec:char} the energy solution has the same properties, and they determine it. Indeed, let $w$ be the difference of two such functions with the same initial data and $g$ the difference of the corresponding $f$, so that $w_{tt}-w_{xx}=-g$ with $g$ bounded and $g\,w_t\ge0$ a.e.\ by the monotonicity of $\Sgn$. The sine coefficients $w_n(t)$ and $g_n(t)$ of $w$ and $g$ on $(0,L)$ satisfy $w_n''+(\frac{n\pi}L)^2w_n=-g_n$ for a.e.\ $t$, hence $\frac{d}{dt}\bigl(|w_n'|^2+(\frac{n\pi}L)^2|w_n|^2\bigr)=-2g_nw_n'$. Integrating in $t$ and summing over $n$ we obtain, by Parseval's identity,
+\[
+\int_0^L\bigl(w_t^2+w_x^2\bigr)(t,x)\,dx=-2\int_0^t\!\int_0^L g\,w_t\,dx\,dt'\le0 ,
+\]
+so $w=0$.
+
+If $c=(k+\frac12)L+\varepsilon$ with $0<\varepsilon\le L$, then $\lceil\frac cL-\frac12\rceil=k+1$ and $\Tstop-2c=(k+1)L-c=\frac L2-\varepsilon$.
 \end{proof}
 
 The next result is a special case of a theorem of Cabannes \cite[Section~3]{Cabannes1981}; see also \cite[Remark~6]{Haraux2026b}. We include it with a proof because it shows that $\Tstop$ is a discontinuous function of the data in the norm of $W^{1,\infty}\times L^\infty$, and because we use it to test the programs.
@@ -274,7 +305,7 @@ u(L,\cdot)=-\frac{c-L}{L}\,q,\qquad u_t(L,\cdot)=0 .
 If $L/2<c\le \frac32L$, this is an equilibrium, and $\Tstop=L$ since $u_t\ne0$ for $0<t<L$. If $c>\frac32L$, the string starts again at $t=L$ from the same family with $c$ replaced by $c-L$ and the opposite sign of $u$. The formula follows by induction.
 \end{proof}
 
-\paragraph{Numerical tests.} We tested Theorem~\ref{thm:main} with a discrete form of \eqref{eq:char-inc}, in which the values of $u_x+u_t$ on the rays are paired by reflection and the two values of each pair approach each other at unit speed until they meet. Table~\ref{tab:checks} lists some results for $L=1$. The bound held in all runs, among them $76{,}800$ evaluations in a search for data with a late stop. These tests are not part of the proof. Close to the values of $c$ where $\Tstop$ jumps, a finite grid does not resolve the stopping time, and such cases are reported separately in the output.
+\paragraph{Numerical tests.} We tested Theorem~\ref{thm:main} with a discrete form of \eqref{eq:char-inc}, in which the values of $u_x+u_t$ on the rays are paired by reflection and the two values of each pair approach each other at unit speed until they meet. Table~\ref{tab:checks} lists some results for $L=1$. The bound held in all runs, among them $76{,}800$ evaluations in a search for data with a large difference $\Tstop-\osc(P_0)$. A second program evaluates the explicit solution in the proof of Proposition~\ref{prop:constvel} in rational arithmetic for $141$ values of $c$ and tests \eqref{eq:pde} on characteristic squares. These tests are not part of the proof. If $c$ is slightly larger than $(k+\frac12)L$, the stopping time computed on a finite grid is too small. For $u_1=0.55$, $1.55$ and $2.55$ the exact values are $1.55$, $3.55$ and $5.55$.
 
 \begin{table}[t]
 \centering
@@ -284,30 +315,32 @@ If $L/2<c\le \frac32L$, this is an equilibrium, and $\Tstop=L$ since $u_t\ne0$ f
 \toprule
 Initial data & $\osc(P_0)$ & $\Tstop$ & bound \eqref{eq:bound} \\
 \midrule
-Parabola, $u_0'=1.5(1-2x)$, $u_1=0$ & $2.9883$ & $1.0000$ & $5.4883$ \\
-Constant velocity $u_1=0.55$ & $1.1000$ & $1.5254$ & $3.6000$ \\
-Constant velocity $u_1=1.55$ & $3.1000$ & $3.5000$ & $5.6000$ \\
-Constant velocity $u_1=2.55$ & $5.1000$ & $5.4766$ & $7.6000$ \\
-Indicator function of a Cantor-type set (depth 8) & $1.1000$ & $1.0996$ & $3.6000$ \\
-Weierstrass-type sum with 10 terms & $2.9805$ & $1.5039$ & $5.4805$ \\
-Random signs, $P_0=\pm2$ & $4.0000$ & $4.0000$ & $6.5000$ \\
-Spike of height $5$ on $5\%$ of the period & $5.2567$ & $5.2852$ & $7.7567$ \\
-Random data of small oscillation & $0.2987$ & $0.1680$ & $2.0975$ \\
+Parabola, $u_0'=1.5(1-2x)$, $u_1=0$ & $2.9883$ & $1.0000$ & $3.4883$ \\
+Constant velocity $u_1=0.55$ & $1.1000$ & $1.5254$ & $1.6000$ \\
+Constant velocity $u_1=1.55$ & $3.1000$ & $3.5000$ & $3.6000$ \\
+Constant velocity $u_1=2.55$ & $5.1000$ & $5.4766$ & $5.6000$ \\
+Indicator function of a Cantor-type set (depth 8) & $1.1000$ & $1.0996$ & $1.6000$ \\
+Weierstrass-type sum with 10 terms & $2.9805$ & $1.5039$ & $3.4805$ \\
+Random signs, $P_0=\pm2$ & $4.0000$ & $4.0000$ & $4.5000$ \\
+Spike of height $5$ on $5\%$ of the period & $5.2567$ & $5.2852$ & $5.7567$ \\
+Random data of small oscillation & $0.2987$ & $0.1680$ & $0.7987$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\begin{remark}[The additive constant]
-In all our simulations $\Tstop\le 2\|P_0\|_{L^\infty}+\frac{1}{2}L$, up to the resolution of the grid. For constant velocity $c$ slightly larger than $(k+\frac12)L$ the computed values come close to $2c+\frac12L$. This suggests that $2\|P_0\|_{L^\infty}+\frac12L$ is an upper bound for all data and that its additive constant is the best possible. We have no proof. The last bound in \eqref{eq:bound} exceeds this value by $2L$.
-\end{remark}
-
 \section*{Verification and data}
 The programs, their output and the Lean code are available at \url{https://github.com/ssong26/String_Stopping_Time}.
 
-The main part of the argument is formalized in Lean~4 (version 4.37.1) with Mathlib. The formal proof starts from the characteristic form of the equation: a structure \texttt{CharacteristicSolution} contains, as hypotheses, the function $\tilde f$ with its measurability, bound and symmetries, the function $A$ with its measurability, periodicity and Lipschitz continuity in $p$, the periodic set $\mathcal S$ of full measure, the inclusion \eqref{eq:char-inc} on the rays with $s\in\mathcal S$, and the bounds $M_-\le A\le M_+$ of Lemma~\ref{lem:range}. A formal example, a string at rest with $\Delta>0$, shows that these hypotheses are consistent. From these hypotheses Lean proves Lemmas~\ref{lem:twolabel}--\ref{lem:gapdecay}, the continuity of translations in $L^1$, and that $W(t+x,t-x)=0$ for $0<x<L$ and every $t$ larger than the first bound in \eqref{eq:bound}, so that $A(t+x,t-x)=A(t-x,t+x)$ if $t\pm x\in\mathcal S$ (theorem \texttt{explicit\_stopping\_time\_upper\_bound}). Not formalized are the derivation of the characteristic form from \eqref{eq:pde}, Lemma~\ref{lem:range}, and the last step from this equality to $u_t(t,\cdot)=0$ in $L^2(0,L)$. For Proposition~\ref{prop:constvel-lb} only the final arithmetic is formalized, with the inequality $0\ge c-nL/2$ and the upper bound as hypotheses. The code contains no \texttt{sorry} and uses only the standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. A separate file without Mathlib checks algebraic steps over the rational numbers, among them those of Proposition~\ref{prop:parabola}; the rest of the proof of that proposition is not formalized.
+The main part of the argument is formalized in Lean~4 (version 4.37.1) with Mathlib. The formal proof starts from the characteristic form of the equation: a structure \texttt{CharacteristicSolution} contains, as hypotheses, the function $\tilde f$ with its measurability, bound and symmetries, the function $A$ with its measurability, periodicity and Lipschitz continuity in $p$, the periodic set $\mathcal S$ of full measure, the inclusion \eqref{eq:char-inc} on the rays with $s\in\mathcal S$, and the bounds $M_-\le A\le M_+$ of Lemma~\ref{lem:range}. A formal example, a string at rest with $\Delta>0$, shows that these hypotheses are consistent. From these hypotheses Lean proves Lemmas~\ref{lem:twolabel}--\ref{lem:gapdecay}, the continuity of translations in $L^1$, and that $W(t+x,t-x)=0$ for $0<x<L$ and $t\ge\osc(P_0)+\min(x,L-x)$, so that $A(t+x,t-x)=A(t-x,t+x)$ if $t\pm x\in\mathcal S$ (theorem \texttt{explicit\_stopping\_time\_upper\_bound}). Here $\osc(P_0)$ stands for $\frac12(M_+-M_-)$, and instead of the values of $U$ and $V$ on the line $s+p=0$ in Lemma~\ref{lem:env}(a) Lean proves what is used later, namely that they do not depend on $s$. Not formalized are the derivation of the characteristic form from \eqref{eq:pde}, Lemma~\ref{lem:range}, and the last step from this equality to $u_t(t,\cdot)=0$ in $L^2(0,L)$. For Propositions~\ref{prop:constvel} and~\ref{prop:parabola} only algebraic steps are formalized: the formulas of the three stages agree where they meet, the formula for $\Tstop$ satisfies the recursion, and it gives the value $\osc(P_0)+\frac L2-\varepsilon$. That the explicit functions solve \eqref{eq:pde} is not formalized. The code contains no \texttt{sorry} and uses only the standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. Some of the algebraic steps are in a separate file without Mathlib.
 
 \section*{Human and AI contributions}
-The author found the problem, set the goal of an explicit bound and directed the work. Gemini Neon Medium (Google), used through Antigravity, found the proof of Theorem~\ref{thm:main}, starting from the proof of Zhang and Cui \cite{ZC9736}, wrote the programs and the Lean code, and drafted the manuscript. GPT-6.3 Astra Light (OpenAI), used through Codex, reviewed the manuscript, the programs and the stated scope of the Lean code in four rounds, ran its own numerical tests, and suggested the proof of the lower bound in Proposition~\ref{prop:constvel-lb}. Claude Opus 5.6 (Anthropic) then checked the proofs line by line and found no error in them, compiled both Lean projects again, compared the formal definitions, hypotheses and statements with the text, wrote the formal example showing that the hypotheses are consistent, repeated the numerical tests, and wrote a separate simulation, which also reproduces Cabannes' stopping times for triangular strings. It searched the literature, added references and the attributions to earlier work, among them the observation that Cabannes' triangular strings already show that the leading coefficient is optimal, and revised the text. The theorem, the lemmas, the propositions and their proofs were not changed in substance in this revision. The paper has not been peer reviewed. The author read the entire manuscript, checked its overall logic and the accuracy of its statements, and questioned the arguments critically, with the assistance of GPT-6.2 Sol Instant (OpenAI). The author did not review the Lean code. The author takes responsibility for the content.
+The author found the problem, set the goal of an explicit bound and directed the work.
+
+\emph{Version~1.0.} Gemini Neon Medium (Google), used through Antigravity, found the proof of the bound of version~1.0, starting from the proof of Zhang and Cui \cite{ZC9736}, wrote the programs and the Lean code, and drafted the manuscript. GPT-6.3 Astra Light (OpenAI), used through Codex, reviewed the manuscript, the programs and the stated scope of the Lean code in four rounds and ran its own numerical tests. Claude Opus 5.6 (Anthropic) checked the proofs line by line, compiled the Lean projects again, compared the formal statements with the text, wrote the formal example and a separate simulation, searched the literature, added references and the attributions to earlier work, and revised the text.
+
+\emph{Version~1.1.} The bound \eqref{eq:bound}, the extension \eqref{eq:ext} of the rays, the symmetry of the envelopes from the initial time on, and Proposition~\ref{prop:constvel} with the explicit solution in its proof are due to the reviewer of version~1.0.1, who signs as u9lyfish and states that the review was assisted by OpenAI Codex \cite{Review}. The author offered to credit the reviewer by name; the reviewer agreed to the inclusion with a link to the review, requested no personal attribution or authorship credit and plans no separate paper. The reviewer had no part in writing this paper. The quantitative step in Section~\ref{sec:gap} is that of version~1.0. Claude Opus 5.6 checked the reviewer's proof line by line, added details, derived the stopping time of Proposition~\ref{prop:constvel} independently, wrote Sections~\ref{sec:env}--\ref{sec:sharpness} in the present form, adapted the Lean code to the new proof, and extended the programs. Gemini Neon (Google), used through its web application, reviewed the new parts critically; after its comments the uniqueness argument in the proof of Proposition~\ref{prop:constvel} was written out.
+
+The paper has not been peer reviewed. The author read the entire manuscript of version~1.0, checked its overall logic and the accuracy of its statements, and questioned the arguments critically; for version~1.1 the author read the new parts. Both readings were assisted by GPT-6.2 Sol Instant (OpenAI). The author did not review the Lean code. The author takes responsibility for the content.
 
 \begin{thebibliography}{99}
 \bibitem{BCD} B.~Baji, A.~Cabot, J.~I.~D\'iaz, Asymptotics for some nonlinear damped wave equation: finite time convergence versus exponential decay results, \emph{Ann. Inst. H. Poincar\'e C Anal. Non Lin\'eaire} 24 (2007) 1009--1028. \url{https://doi.org/10.1016/j.anihpc.2006.10.005}.
@@ -316,6 +349,7 @@ The author found the problem, set the goal of an explicit bound and directed the
 \bibitem{Cabannes1981} H.~Cabannes, Study of motions of a vibrating string subject to solid friction, \emph{Math. Methods Appl. Sci.} 3 (1981) 287--300. \url{https://doi.org/10.1002/mma.1670030120}.
 \bibitem{Haraux2026a} A.~Haraux, A necessary regularity condition for finite-time stopping of the string with dry friction, arXiv:2611.21213v1, November 2026.
 \bibitem{Haraux2026b} A.~Haraux, A sharp lower bound for the stopping time of the string with dry friction, arXiv:2612.22629v1, December 2026.
+\bibitem{Review} u9lyfish, Review of version~1.0.1 of this paper, Physics Commons, 29 December 2026. \url{https://github.com/OpenRSI-Foundation/physics-commons/issues/14070#issuecomment-8197221360}.
 \bibitem{Soga} Y.~Soga, Finite stopping of a dry-friction string under one-sided bounds on finitely many arcs, Physics Commons, 26 December 2026. \url{https://github.com/OpenRSI-Foundation/physics-commons/issues/9615}.
 \bibitem{ZC8862} X.~Zhang, Z.~Cui, Problem PC-90986, Must a string with dry friction stop in finite time if its initial slope and velocity are bounded?, Physics Commons, 26 December 2026. \url{https://github.com/OpenRSI-Foundation/physics-commons/issues/8862}. Supporting note: \texttt{proof.md}, commit \texttt{a02641b5} of \url{https://github.com/DelicateNorman/friction-reflections}.
 \bibitem{ZC9706} X.~Zhang, Z.~Cui, Uniform convergence for all bounded data and finite stopping when the irregular labels miss a difference, Physics Commons, 26 December 2026. \url{https://github.com/OpenRSI-Foundation/physics-commons/issues/9706}.

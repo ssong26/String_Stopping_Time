@@ -1,21 +1,15 @@
 import StringStopping.GapDecay
 
 /-!
-# Physics Commons PC-90986: Theorem 1 & Proposition 8 over `ℝ`
+# Physics Commons PC-90986: Theorem 1 over `ℝ`
 
-This module completes the Tier-A Mathlib4 formalization on top of `CharacteristicSolution`:
 - `ae_comp_charAffine`: null-set preservation of `(t, x) ↦ (t + m + x, t - m - x)`;
-- `diagonal_collapse`: unified proof of `W(s_* + m, s_* - m) = 0` for both `m = 0` (`x = 0`)
-  and `m = L` (`x = L`) via strip-averaging `K_ℓ(t)`, 2D Rademacher + Lemma 7, Fubini,
-  and `L1_translation_tendsto_zero`;
-- **Theorem 1** (`explicit_stopping_time_upper_bound`): for all
-  `t > osc(P₀) + min(osc(P₀), L) + (3/2) L` and all `x ∈ (0, L)`,
-  `W(t + x, t - x) = 0` and (for a.e. `(t, x)`) `A(t + x, t - x) = A(t - x, t + x)`,
-  together with the bound chain eq. `(3)`;
-- **Proposition 8**, final arithmetic only (`proposition8_constant_velocity_bracket` &
-  `proposition8_asymptotic_sharpness`): `2c - L < T ≤ 2c + (5/2) L`, given the integral
-  inequality `0 ≥ c - ⌈T/L⌉ L / 2` and the upper bound as hypotheses, and the limits
-  `T/c → 2`, `T/(2c) → 1` as `c → ∞`.
+- `diagonal_collapse`: `W(ω + m, ω - m) = 0` at `ω = osc(P₀)`, for `m = 0` (`x = 0`) and `m = L`
+  (`x = L`), via 2D Rademacher + Lemma 7, Fubini and `L1_translation_tendsto_zero`;
+- **Theorem 1** (`explicit_stopping_time_upper_bound`): for `x ∈ (0, L)` and
+  `t ≥ osc(P₀) + min(x, L - x)`, in particular for `t ≥ osc(P₀) + L/2`, `W(t + x, t - x) = 0` and
+  (for a.e. `(t, x)`) `A(t + x, t - x) = A(t - x, t + x)`; and the bound chain eq. `(3)`;
+- **Proposition 8**, arithmetic only (`proposition8_recursion`, `proposition8_excess`).
 -/
 
 open MeasureTheory Set Filter Topology
@@ -63,32 +57,29 @@ variable {L : ℝ} {hL : 0 < L} (sol : CharacteristicSolution L hL)
 /-! ## Section 2: Unified Diagonal Collapse (`W(s_* + m, s_* - m) = 0`) -/
 
 /-- **Unified Diagonal Collapse**:
-    For any `R > min(Δ, P)`, `s_* := (R + P + Δ) / 2`, and any shift `m` with `2m = km * P`
+    For `s_* := Δ / 2 = osc(P₀)` and any shift `m` with `2m = km * P`
     (in particular `m = 0` with `km = 0` and `m = L` with `km = 1`),
     `W(s_* + m, s_* - m) = 0`. -/
-theorem diagonal_collapse {R m : ℝ} {km : ℤ}
-    (hR : min sol.Δ sol.P < R)
+theorem diagonal_collapse {m : ℝ} {km : ℤ}
     (hm : 2 * m = (km : ℝ) * sol.P) :
-    let s_star := (R + sol.P + sol.Δ) / 2
+    let s_star := sol.Δ / 2
     sol.W (s_star + m) (s_star - m) = 0 := by
   intro s_star
-  let t0 : ℝ := (R + sol.P) / 2
-  have hR_pos : 0 < R := lt_of_le_of_lt (le_min sol.hΔ_nonneg sol.hP_pos.le) hR
   have hW_nonneg : 0 ≤ sol.W (s_star + m) (s_star - m) := by
-    have hb := sol.envelope_bounds (s := s_star + m) (p := s_star - m) hR
+    have hb := sol.envelope_bounds (s := s_star + m) (p := s_star - m)
       (by dsimp only [s_star]; linarith [sol.hP_pos, sol.hΔ_nonneg])
     unfold W; linarith [hb.2.1]
   by_contra hne
   have hpos : 0 < sol.W (s_star + m) (s_star - m) := lt_of_le_of_ne hW_nonneg (Ne.symm hne)
   have hΔ_pos : 0 < sol.Δ := by
-    have hb := sol.envelope_bounds (s := s_star + m) (p := s_star - m) hR
+    have hb := sol.envelope_bounds (s := s_star + m) (p := s_star - m)
       (by dsimp only [s_star]; linarith [sol.hP_pos, sol.hΔ_nonneg])
     unfold W at hpos; unfold Δ; linarith [hb.1, hb.2.2]
-  have ht0_lt : t0 < s_star := by dsimp only [t0, s_star]; linarith
-  -- Apply Lemma 7 (`gap_decay_outside_B`) on `Q := Ioo (t0 + m) (s_star + m) ×ˢ Ioo (t0 - m) (s_star - m)`
-  let Q : Set (ℝ × ℝ) := Ioo (t0 + m) (s_star + m) ×ˢ Ioo (t0 - m) (s_star - m)
-  let SV : Set ℝ := { s ∈ Ioo (t0 + m) (s_star + m) ∩ sol.S | sol.A s (s_star - m) = sol.V s (s_star - m) }
-  let SU : Set ℝ := { s ∈ Ioo (t0 + m) (s_star + m) ∩ sol.S | sol.A s (s_star - m) = sol.U s (s_star - m) }
+  have ht0_lt : 0 < s_star := by dsimp only [s_star]; linarith
+  -- Apply Lemma 7 (`gap_decay_outside_B`) on `Q := Ioo (m) (s_star + m) ×ˢ Ioo (-m) (s_star - m)`
+  let Q : Set (ℝ × ℝ) := Ioo (m) (s_star + m) ×ˢ Ioo (-m) (s_star - m)
+  let SV : Set ℝ := { s ∈ Ioo (m) (s_star + m) ∩ sol.S | sol.A s (s_star - m) = sol.V s (s_star - m) }
+  let SU : Set ℝ := { s ∈ Ioo (m) (s_star + m) ∩ sol.S | sol.A s (s_star - m) = sol.U s (s_star - m) }
   let B : Set (ℝ × ℝ) := { z : ℝ × ℝ | (z.1 ∈ SV ∧ z.2 + 2 * m ∈ SU) ∨ (z.1 ∈ SU ∧ z.2 + 2 * m ∈ SV) }
   have hQ_meas : MeasurableSet Q := measurableSet_Ioo.prod measurableSet_Ioo
   have hSV_meas : MeasurableSet SV := by
@@ -108,16 +99,16 @@ theorem diagonal_collapse {R m : ℝ} {km : ℤ}
   have hdisj : Disjoint SV SU := by
     rw [Set.disjoint_left]
     intro s hsV hsU
-    have hsV1 : (R + sol.P) / 2 + m < s ∧ s < (R + sol.P + sol.Δ) / 2 + m := hsV.1.1
+    have hsV1 : m < s ∧ s < sol.Δ / 2 + m := hsV.1.1
     have h1 : sol.W (s_star + m) (s_star - m) ≤ sol.W s (s_star - m) :=
-      sol.W_antitone_fst hR
-        (by show R + sol.P - (s_star - m) < s; dsimp only [s_star]; linarith [hsV1.1, hΔ_pos])
-        (by show R + sol.P - (s_star - m) < s_star + m; dsimp only [s_star]; linarith [hsV1.2, hΔ_pos])
+      sol.W_antitone_fst
+        (by show -(s_star - m) ≤ s; dsimp only [s_star]; linarith [hsV1.1, hΔ_pos])
+        (by show -(s_star - m) ≤ s_star + m; dsimp only [s_star]; linarith [hsV1.2, hΔ_pos])
         (by dsimp only [s_star]; exact hsV1.2.le)
     unfold W at h1 hpos; linarith [hsV.2, hsU.2]
-  have hgap := sol.gap_decay_outside_B hR hm ht0_lt hpos
-  -- Step 1: For any `t0 < t1 < t2 < s_star`, prove `W(t2 + m, t2 - m) - W(t1 + m, t1 - m) ≤ -2 * (t2 - t1)`!
-  have hdecay : ∀ t1 t2 : ℝ, t0 < t1 → t1 < t2 → t2 < s_star →
+  have hgap := sol.gap_decay_outside_B hm hpos
+  -- Step 1: For any `0 < t1 < t2 < s_star`, prove `W(t2 + m, t2 - m) - W(t1 + m, t1 - m) ≤ -2 * (t2 - t1)`!
+  have hdecay : ∀ t1 t2 : ℝ, 0 < t1 → t1 < t2 → t2 < s_star →
       sol.W (t2 + m) (t2 - m) - sol.W (t1 + m) (t1 - m) ≤ -2 * (t2 - t1) := by
     intro t1 t2 ht1 ht12 ht2
     -- Prove `≤ -2 * (t2 - t1) + ε` for every `ε > 0` by letting strip half-width `ℓ ↓ 0`
@@ -133,7 +124,7 @@ theorem diagonal_collapse {R m : ℝ} {km : ℤ}
         lt_of_le_of_lt (measure_mono fun s hs => hs.1.1) measure_Ioo_lt_top
       exact (integrableOn_const (hs := hfin.ne)).integrable_indicator hSV_meas
     -- By `L1_translation_tendsto_zero`, pick small `ℓ > 0` where:
-    -- (1) `ℓ < min (t1 - t0) (s_star - t2)` (so `[t1, t2] × [-ℓ, ℓ]` maps into `Q`),
+    -- (1) `ℓ < min (t1) (s_star - t2)` (so `[t1, t2] × [-ℓ, ℓ]` maps into `Q`),
     -- (2) `8 * ℓ < ε / 2` (so `|K_ℓ(t) - W(t + m, t - m)| ≤ 4 * ℓ < ε / 4`),
     -- (3) for all `|x| < ℓ`, `∫ |fU(t + 2x) - fU(t)| + ∫ |fV(t + 2x) - fV(t)| < ε / 4`.
     have hLU := L1_translation_tendsto_zero hfU_int
@@ -148,14 +139,14 @@ theorem diagonal_collapse {R m : ℝ} {km : ℤ}
     rw [Metric.tendsto_nhds] at hsum_tend
     have hε4 : 0 < ε / 4 := by linarith
     rcases Metric.eventually_nhds_iff.mp (hsum_tend (ε / 4) hε4) with ⟨δL1, hδL1_pos, hδL1⟩
-    let M0 : ℝ := min (min (t1 - t0) (s_star - t2)) (min (ε / 16) δL1)
+    let M0 : ℝ := min (min (t1) (s_star - t2)) (min (ε / 16) δL1)
     let ℓ : ℝ := M0 / 2
     have hM0_pos : 0 < M0 :=
       lt_min (lt_min (by linarith) (by linarith)) (lt_min (by linarith) hδL1_pos)
     have hℓ_pos : 0 < ℓ := by dsimp only [ℓ]; linarith
     have h2ℓ : 2 * ℓ = M0 := by dsimp only [ℓ]; ring
-    have hℓ_t1 : ℓ < t1 - t0 := by
-      have : M0 ≤ t1 - t0 := le_trans (min_le_left _ _) (min_le_left _ _)
+    have hℓ_t1 : ℓ < t1 := by
+      have : M0 ≤ t1 := le_trans (min_le_left _ _) (min_le_left _ _)
       linarith
     have hℓ_t2 : ℓ < s_star - t2 := by
       have : M0 ≤ s_star - t2 := le_trans (min_le_left _ _) (min_le_right _ _)
@@ -196,8 +187,8 @@ theorem diagonal_collapse {R m : ℝ} {km : ℤ}
       -- `gx` is `4`-Lipschitz on `[t1, t2]`, hence `AbsolutelyContinuousOnInterval`
       have hgx_lip : LipschitzOnWith 4 gx (Icc t1 t2) := by
         refine LipschitzOnWith.of_dist_le_mul fun a ha b hb => ?_
-        have hWlip := sol.W_lipschitzOn_rect hR (a := t0 + m) (b := s_star + m)
-          (c := t0 - m) (d := s_star - m) (by simp only [t0]; linarith [sol.hP_pos])
+        have hWlip := sol.W_lipschitzOn_rect (a := m) (b := s_star + m)
+          (c := -m) (d := s_star - m)
         have haQ : (a + m + x, a - m - x) ∈ Q :=
           ⟨⟨by linarith [ha.1, hxI.1], by linarith [ha.2, hxI.2]⟩,
            ⟨by linarith [ha.1, hxI.2], by linarith [ha.2, hxI.1]⟩⟩
@@ -247,20 +238,20 @@ theorem diagonal_collapse {R m : ℝ} {km : ℤ}
         rw [hdgx.deriv, hlin_add]
         -- Also `deriv gx t ≤ 0` everywhere it exists (since `gx` is antitone on `[t1, t2]`!)
         have hgx_anti : deriv gx t ≤ 0 := by
-          have htQ1 : (R + sol.P) / 2 + m < t + m + x := htQ.1.1
-          have htQ2 : (R + sol.P) / 2 - m < t - m - x := htQ.2.1
+          have htQ1 : m < t + m + x := htQ.1.1
+          have htQ2 : -m < t - m - x := htQ.2.1
           have hlim : ∀ᶠ r in 𝓝[>] t, slope gx t r ≤ 0 := by
             filter_upwards [nhdsWithin_le_nhds (isOpen_Ioo.mem_nhds htIoo), self_mem_nhdsWithin] with r hr hrgt
             rw [slope_def_field]
             have h1 : sol.W (r + m + x) (r - m - x) ≤ sol.W (r + m + x) (t - m - x) :=
-              sol.W_antitone_snd hR
-                (by show R - (r + m + x) < t - m - x; linarith [htQ1, htQ2, mem_Ioi.mp hrgt, sol.hP_pos])
-                (by show R - (r + m + x) < r - m - x; linarith [htQ1, htQ2, mem_Ioi.mp hrgt, sol.hP_pos])
+              sol.W_antitone_snd
+                (by show -(r + m + x) ≤ t - m - x; linarith [htQ1, htQ2, mem_Ioi.mp hrgt])
+                (by show -(r + m + x) ≤ r - m - x; linarith [htQ1, htQ2, mem_Ioi.mp hrgt])
                 (by linarith [mem_Ioi.mp hrgt])
             have h2 : sol.W (r + m + x) (t - m - x) ≤ sol.W (t + m + x) (t - m - x) :=
-              sol.W_antitone_fst hR
-                (by show R + sol.P - (t - m - x) < t + m + x; linarith [htQ1, htQ2])
-                (by show R + sol.P - (t - m - x) < r + m + x; linarith [htQ1, htQ2, mem_Ioi.mp hrgt])
+              sol.W_antitone_fst
+                (by show -(t - m - x) ≤ t + m + x; linarith [htQ1, htQ2])
+                (by show -(t - m - x) ≤ r + m + x; linarith [htQ1, htQ2, mem_Ioi.mp hrgt])
                 (by linarith [mem_Ioi.mp hrgt])
             exact div_nonpos_of_nonpos_of_nonneg (by simp only [gx]; linarith)
               (sub_nonneg.mpr (mem_Ioi.mp hrgt).le)
@@ -361,8 +352,8 @@ theorem diagonal_collapse {R m : ℝ} {km : ℤ}
       exact ⟨x, h2, h1⟩
     rcases hex_x with ⟨x, hxI, hbound_x⟩
     -- Compare `W(t + m + x, t - m - x)` to `W(t + m, t - m)` using `W_lipschitzOn_rect` (`|x| < ℓ`, error `≤ 4 * ℓ` each)!
-    have hWlip := sol.W_lipschitzOn_rect hR (a := t0 + m) (b := s_star + m)
-      (c := t0 - m) (d := s_star - m) (by simp only [t0]; linarith [sol.hP_pos])
+    have hWlip := sol.W_lipschitzOn_rect (a := m) (b := s_star + m)
+      (c := -m) (d := s_star - m)
     have hd2 : |sol.W (t2 + m + x) (t2 - m - x) - sol.W (t2 + m) (t2 - m)| ≤ 4 * ℓ := by
       have h1 := hWlip.dist_le_mul (t2 + m + x, t2 - m - x)
         ⟨⟨by linarith [hxI.1], by linarith [hxI.2]⟩, ⟨by linarith [hxI.2], by linarith [hxI.1]⟩⟩
@@ -391,178 +382,128 @@ theorem diagonal_collapse {R m : ℝ} {km : ℤ}
       linarith
     rw [abs_le] at hd1 hd2
     linarith
-  -- Step 2: Choose `t1` close to `t0` and `t2` close to `s_star` to contradict `W(s_star + m, s_star - m) > 0`!
-  let δ : ℝ := min ((s_star - t0) / 4) (sol.W (s_star + m) (s_star - m) / 8)
+  -- Step 2: Choose `t1` close to `0` and `t2` close to `s_star` to contradict `W(s_star + m, s_star - m) > 0`!
+  let δ : ℝ := min ((s_star) / 4) (sol.W (s_star + m) (s_star - m) / 8)
   have hδ_pos : 0 < δ := lt_min (by linarith) (by linarith)
-  have hδ1 : δ ≤ (s_star - t0) / 4 := min_le_left _ _
+  have hδ1 : δ ≤ (s_star) / 4 := min_le_left _ _
   have hδ2 : δ ≤ sol.W (s_star + m) (s_star - m) / 8 := min_le_right _ _
-  have hstep := hdecay (t0 + δ) (s_star - δ) (by linarith) (by linarith) (by linarith)
-  -- `W(t0 + δ + m, t0 + δ - m) ≤ Δ` and `W(s_star + m, s_star - m) ≤ W(s_star - δ + m, s_star - δ - m)`
-  have hW_t1_le : sol.W (t0 + δ + m) (t0 + δ - m) ≤ sol.Δ := by
-    have hb := sol.envelope_bounds (s := t0 + δ + m) (p := t0 + δ - m) hR
-      (by dsimp only [t0]; linarith [sol.hP_pos])
+  have hstep := hdecay δ (s_star - δ) (by linarith) (by linarith) (by linarith)
+  -- `W(δ + m, δ - m) ≤ Δ` and `W(s_star + m, s_star - m) ≤ W(s_star - δ + m, s_star - δ - m)`
+  have hW_t1_le : sol.W (δ + m) (δ - m) ≤ sol.Δ := by
+    have hb := sol.envelope_bounds (s := δ + m) (p := δ - m)
+      (by linarith [sol.hP_pos])
     unfold W Δ; linarith [hb.1, hb.2.2]
   have hW_t2_ge : sol.W (s_star + m) (s_star - m) ≤ sol.W (s_star - δ + m) (s_star - δ - m) := by
     have h1 : sol.W (s_star + m) (s_star - m) ≤ sol.W (s_star + m) (s_star - δ - m) :=
-      sol.W_antitone_snd hR
-        (by show R - (s_star + m) < s_star - δ - m; dsimp only [t0, s_star] at hδ1 ⊢; linarith [sol.hP_pos])
-        (by show R - (s_star + m) < s_star - m; dsimp only [s_star]; linarith [sol.hP_pos, hΔ_pos])
+      sol.W_antitone_snd
+        (by show -(s_star + m) ≤ s_star - δ - m; dsimp only [s_star] at hδ1 ⊢; linarith [sol.hP_pos])
+        (by show -(s_star + m) ≤ s_star - m; dsimp only [s_star]; linarith [sol.hP_pos, hΔ_pos])
         (by linarith)
     have h2 : sol.W (s_star + m) (s_star - δ - m) ≤ sol.W (s_star - δ + m) (s_star - δ - m) :=
-      sol.W_antitone_fst hR
-        (by show R + sol.P - (s_star - δ - m) < s_star - δ + m; dsimp only [t0, s_star] at hδ1 ⊢; linarith)
-        (by show R + sol.P - (s_star - δ - m) < s_star + m; dsimp only [t0, s_star] at hδ1 ⊢; linarith)
+      sol.W_antitone_fst
+        (by show -(s_star - δ - m) ≤ s_star - δ + m; dsimp only [s_star] at hδ1 ⊢; linarith)
+        (by show -(s_star - δ - m) ≤ s_star + m; dsimp only [s_star] at hδ1 ⊢; linarith)
         (by linarith)
     linarith
-  have hgap_eq : s_star - t0 = sol.Δ / 2 := by dsimp only [t0, s_star]; ring
+  have hgap_eq : s_star = sol.Δ / 2 := rfl
   linarith
 
-/-! ## Section 3: Theorem 1 (Explicit Asymptotically Sharp Stopping-Time Upper Bound) -/
+/-! ## Section 3: Theorem 1 (Optimal Explicit Stopping-Time Bound) -/
 
-/-- **Theorem 1 (Explicit Asymptotically Sharp Stopping-Time Upper Bound)**:
-    Set `osc(P₀) := Δ / 2 = (M_+ - M_-) / 2`. Then for every `t > osc(P₀) + min(osc(P₀), L) + (3/2) L`
-    and every `x ∈ (0, L)`:
-    1. The envelope gap vanishes: `W(t + x, t - x) = 0`;
-    2. Whenever `t + x ∈ 𝒮` and `t - x ∈ 𝒮` (which holds for a.e. `(t, x)`),
-       `A(t + x, t - x) = A(t - x, t + x)`, i.e., `u_t(t, x) = 0`! -/
+/-- **Theorem 1**: set `osc(P₀) := Δ / 2 = (M_+ - M_-) / 2` and let `x ∈ (0, L)`.
+    1. For every `t ≥ osc(P₀) + min(x, L - x)` the envelope gap vanishes, `W(t + x, t - x) = 0`, and
+       if `t + x ∈ 𝒮` and `t - x ∈ 𝒮` (which holds for a.e. `(t, x)`), then
+       `A(t + x, t - x) = A(t - x, t + x)`, i.e. `u_t(t, x) = 0` (`eq:local`).
+    2. In particular this holds for every `t ≥ osc(P₀) + L / 2`.
+    3. `osc(P₀) + L / 2 ≤ 2 M + L / 2` if `osc(P₀) ≤ 2 M`. -/
 theorem explicit_stopping_time_upper_bound :
     let osc := sol.Δ / 2
-    let T_bound := osc + min osc L + (3 / 2 : ℝ) * L
-    (∀ t x : ℝ, T_bound < t → 0 < x → x < L →
+    (∀ t x : ℝ, 0 < x → x < L → osc + min x (L - x) ≤ t →
       sol.W (t + x) (t - x) = 0 ∧
       (t + x ∈ sol.S → t - x ∈ sol.S → sol.A (t + x) (t - x) = sol.A (t - x) (t + x))) ∧
-    (∀ M : ℝ, osc ≤ 2 * M →
-      T_bound ≤ osc + (5 / 2 : ℝ) * L ∧ osc + (5 / 2 : ℝ) * L ≤ 2 * M + (5 / 2 : ℝ) * L) := by
-  intro osc T_bound
-  constructor
-  · intro t x ht hx0 hxL
-    -- Choose `R > min(Δ, P)` close enough to `min(Δ, P)` that `s_* + L / 2 < t`!
-    have hmin_eq : min sol.Δ sol.P = 2 * min osc L := by
-      simp only [osc, P]
-      rcases le_total (sol.Δ / 2) L with h | h
-      · rw [min_eq_left h, min_eq_left (by linarith)]; ring
-      · rw [min_eq_right h, min_eq_right (by linarith)]
-    let gap : ℝ := t - T_bound
-    have hgap_pos : 0 < gap := sub_pos.mpr ht
-    let R : ℝ := min sol.Δ sol.P + gap
-    have hR : min sol.Δ sol.P < R := by simp only [R]; linarith
-    let s_star : ℝ := (R + sol.P + sol.Δ) / 2
-    have hs_star_le : s_star + L / 2 < t := by
-      have : s_star + L / 2 = T_bound + gap / 2 := by
-        simp only [s_star, R, hmin_eq, T_bound, osc, P]; ring
-      linarith
-    -- Collapse along both symmetry diagonals `x = 0` (`m = 0, km = 0`) and `x = L` (`m = L, km = 1`)
-    have hdiag0 : sol.W s_star s_star = 0 := by
-      simpa using sol.diagonal_collapse (m := 0) (km := 0) hR (by norm_num)
-    have hdiagL : sol.W (s_star + L) (s_star - L) = 0 :=
-      sol.diagonal_collapse (m := L) (km := 1) hR (by simp [P])
-    have h2s : 2 * s_star = R + sol.P + sol.Δ := by dsimp only [s_star]; ring
-    have hR_pos : 0 < R := lt_of_le_of_lt (le_min sol.hΔ_nonneg sol.hP_pos.le) hR
-    have hdom_tx : R + sol.P < (t + x) + (t - x) := by
-      have := sol.hΔ_nonneg; linarith
+    (∀ t x : ℝ, 0 < x → x < L → osc + L / 2 ≤ t →
+      sol.W (t + x) (t - x) = 0 ∧
+      (t + x ∈ sol.S → t - x ∈ sol.S → sol.A (t + x) (t - x) = sol.A (t - x) (t + x))) ∧
+    (∀ M : ℝ, osc ≤ 2 * M → osc + L / 2 ≤ 2 * M + L / 2) := by
+  intro osc
+  have main : ∀ t x : ℝ, 0 < x → x < L → osc + min x (L - x) ≤ t →
+      sol.W (t + x) (t - x) = 0 ∧
+      (t + x ∈ sol.S → t - x ∈ sol.S → sol.A (t + x) (t - x) = sol.A (t - x) (t + x)) := by
+    intro t x hx0 hxL ht
+    have hosc : 0 ≤ osc := by have := sol.hΔ_nonneg; simp only [osc]; linarith
+    have hmin : 0 < min x (L - x) := lt_min hx0 (by linarith)
+    have hdom : 0 ≤ (t + x) + (t - x) := by linarith
+    have hdiag0 : sol.W osc osc = 0 := by
+      simpa using sol.diagonal_collapse (m := 0) (km := 0) (by norm_num)
+    have hdiagL : sol.W (osc + L) (osc - L) = 0 :=
+      sol.diagonal_collapse (m := L) (km := 1) (by simp [P])
     have hW_nonneg : 0 ≤ sol.W (t + x) (t - x) := by
-      have hb := sol.envelope_bounds (s := t + x) (p := t - x) hR (by linarith [sol.hP_pos])
+      have hb := sol.envelope_bounds (s := t + x) (p := t - x) hdom
       unfold W; linarith [hb.2.1]
+    -- `W` is antitone in both variables on `{s + p ≥ 0}`
+    have hmono : ∀ s0 p0 : ℝ, 0 ≤ s0 + p0 → s0 ≤ t + x → p0 ≤ t - x →
+        sol.W (t + x) (t - x) ≤ sol.W s0 p0 := by
+      intro s0 p0 h0 hs hp
+      have h1 : sol.W (t + x) (t - x) ≤ sol.W (t + x) p0 :=
+        sol.W_antitone_snd (by show -(t + x) ≤ p0; linarith) (by show -(t + x) ≤ t - x; linarith) hp
+      have h2 : sol.W (t + x) p0 ≤ sol.W s0 p0 :=
+        sol.W_antitone_fst (by show -p0 ≤ s0; linarith) (by show -p0 ≤ t + x; linarith) hs
+      exact h1.trans h2
     have hW_zero : sol.W (t + x) (t - x) = 0 := by
-      by_cases hmid : x ≤ L / 2
-      · -- Covered by `{s ≥ s_*, p ≥ s_*}`
-        have hs : s_star ≤ t + x := by linarith
-        have hp : s_star ≤ t - x := by linarith
-        have h1 : sol.W (t + x) (t - x) ≤ sol.W (t + x) s_star :=
-          sol.W_antitone_snd hR
-            (by show R - (t + x) < s_star; linarith [sol.hP_pos, sol.hΔ_nonneg])
-            (by show R - (t + x) < t - x; linarith [sol.hP_pos]) hp
-        have h2 : sol.W (t + x) s_star ≤ sol.W s_star s_star := by
-          by_cases hΔ0 : sol.Δ = 0
-          · have hb := sol.envelope_bounds hR (by linarith [sol.hP_pos] : R < (t + x) + s_star)
-            have hW_le : sol.W (t + x) s_star ≤ sol.Δ := by unfold W Δ; linarith [hb.1, hb.2.2]
-            linarith [hdiag0]
-          · have hΔ_pos : 0 < sol.Δ := lt_of_le_of_ne sol.hΔ_nonneg (Ne.symm hΔ0)
-            exact sol.W_antitone_fst hR
-              (by show R + sol.P - s_star < s_star; linarith)
-              (by show R + sol.P - s_star < t + x; linarith) hs
-        linarith
-      · -- Covered by `{s ≥ s_* + L, p ≥ s_* - L}`
-        have hs : s_star + L ≤ t + x := by linarith
-        have hp : s_star - L ≤ t - x := by linarith
-        have h1 : sol.W (t + x) (t - x) ≤ sol.W (t + x) (s_star - L) :=
-          sol.W_antitone_snd hR
-            (by show R - (t + x) < s_star - L; linarith [sol.hP_pos, sol.hΔ_nonneg])
-            (by show R - (t + x) < t - x; linarith [sol.hP_pos]) hp
-        have h2 : sol.W (t + x) (s_star - L) ≤ sol.W (s_star + L) (s_star - L) := by
-          by_cases hΔ0 : sol.Δ = 0
-          · have hb := sol.envelope_bounds hR (by linarith [sol.hP_pos] : R < (t + x) + (s_star - L))
-            have hW_le : sol.W (t + x) (s_star - L) ≤ sol.Δ := by unfold W Δ; linarith [hb.1, hb.2.2]
-            linarith [hdiagL]
-          · have hΔ_pos : 0 < sol.Δ := lt_of_le_of_ne sol.hΔ_nonneg (Ne.symm hΔ0)
-            exact sol.W_antitone_fst hR
-              (by show R + sol.P - (s_star - L) < s_star + L; linarith)
-              (by show R + sol.P - (s_star - L) < t + x; linarith) hs
-        linarith
+      apply le_antisymm _ hW_nonneg
+      rcases le_total x (L - x) with hmid | hmid
+      · rw [min_eq_left hmid] at ht
+        rw [← hdiag0]
+        exact hmono osc osc (by linarith) (by linarith) (by linarith)
+      · rw [min_eq_right hmid] at ht
+        rw [← hdiagL]
+        exact hmono (osc + L) (osc - L) (by linarith) (by linarith) (by linarith)
     refine ⟨hW_zero, fun htx_S hmx_S => ?_⟩
-    have hb1 := sol.V_le_A_le_U (s := t + x) (p := t - x) htx_S (by linarith [sol.hP_pos])
-    have hb2 := sol.V_le_A_le_U (s := t - x) (p := t + x) hmx_S (by linarith [sol.hP_pos])
-    have hUsym := sol.envelope_symmetry_U hR hdom_tx
-    have hVsym := sol.envelope_symmetry_V hR hdom_tx
+    have hb1 := sol.V_le_A_le_U (s := t + x) (p := t - x) htx_S hdom
+    have hb2 := sol.V_le_A_le_U (s := t - x) (p := t + x) hmx_S (by linarith)
+    have hUsym := sol.envelope_symmetry_U hdom
+    have hVsym := sol.envelope_symmetry_V hdom
     unfold W at hW_zero
     linarith
-  · intro M hM
-    have hle : min osc L ≤ L := min_le_right _ _
-    dsimp only [T_bound]
-    constructor <;> linarith
+  refine ⟨main, fun t x hx0 hxL ht => main t x hx0 hxL (le_trans ?_ ht), fun M hM => by linarith⟩
+  have h1 : min x (L - x) ≤ L / 2 := by
+    rcases le_total x (L / 2) with h | h
+    · exact (min_le_left _ _).trans h
+    · exact (min_le_right _ _).trans (by linarith)
+  linarith
 
 end CharacteristicSolution
 
-/-! ## Section 4: Proposition 8 (Constant-Velocity Lower Bound & Asymptotic Sharpness) -/
+/-! ## Section 4: Proposition 8 (Constant Initial Velocity), Arithmetic Only
 
-/-- **Proposition 8 (Constant-Velocity Bracket & Asymptotic Sharpness)**:
-    For any `L > 0`, `c > 0`, if `T` is a stopping time satisfying the half-period reflection
-    integral bound `0 ≥ c - (⌈T / L⌉ * L) / 2` and the Theorem 1 upper bound `T ≤ 2c + (5/2) L`,
-    then `2c - L < T ≤ 2c + (5/2) L`. -/
-theorem proposition8_constant_velocity_bracket {L c T : ℝ}
-    (hL : 0 < L)
-    (hH : 0 ≥ c - ((⌈T / L⌉ : ℤ) : ℝ) * L / 2)
-    (hub : T ≤ 2 * c + (5 / 2 : ℝ) * L) :
-    2 * c - L < T ∧ T ≤ 2 * c + (5 / 2 : ℝ) * L := by
-  have hceil_lt : ((⌈T / L⌉ : ℤ) : ℝ) < T / L + 1 := Int.ceil_lt_add_one (T / L)
-  have hnL_lt : ((⌈T / L⌉ : ℤ) : ℝ) * L < T + L := by
-    have h1 := mul_lt_mul_of_pos_right hceil_lt hL
-    have h2 : (T / L + 1) * L = T + L := by field_simp
-    linarith
-  exact ⟨by linarith, hub⟩
+The explicit solution in Proposition 8 is not formalized. -/
 
-/-- **Asymptotic Sharpness of Theorem 1**:
-    For fixed `L > 0`, any family `T(c)` satisfying `2c - L < T(c) ≤ 2c + (5/2) L` for all `c > 0`
-    obeys `T(c) / c → 2` and `T(c) / (2c) → 1` as `c → ∞`. -/
-theorem proposition8_asymptotic_sharpness {L : ℝ} (hL : 0 < L) {T : ℝ → ℝ}
-    (hbracket : ∀ c > 0, 2 * c - L < T c ∧ T c ≤ 2 * c + (5 / 2 : ℝ) * L) :
-    Tendsto (fun c => T c / c) atTop (𝓝 2) ∧
-    Tendsto (fun c => T c / (2 * c)) atTop (𝓝 1) := by
-  have h1 : Tendsto (fun c => T c / c) atTop (𝓝 2) := by
-    have hlo : Tendsto (fun c : ℝ => 2 - L / c) atTop (𝓝 2) := by
-      have hdiv : Tendsto (fun c : ℝ => L / c) atTop (𝓝 0) :=
-        tendsto_const_nhds.div_atTop tendsto_id
-      simpa using tendsto_const_nhds.sub hdiv
-    have hhi : Tendsto (fun c : ℝ => 2 + (5 / 2 : ℝ) * (L / c)) atTop (𝓝 2) := by
-      have hdiv : Tendsto (fun c : ℝ => L / c) atTop (𝓝 0) :=
-        tendsto_const_nhds.div_atTop tendsto_id
-      simpa using tendsto_const_nhds.add (tendsto_const_nhds.mul hdiv)
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlo hhi ?_ ?_
-    · filter_upwards [eventually_gt_atTop (0 : ℝ)] with c hc
-      have hlb := (hbracket c hc).1
-      have hdiv := (div_lt_div_of_pos_right hlb hc).le
-      have heq : (2 * c - L) / c = 2 - L / c := by field_simp
-      linarith
-    · filter_upwards [eventually_gt_atTop (0 : ℝ)] with c hc
-      have hub := (hbracket c hc).2
-      have hdiv := div_le_div_of_nonneg_right hub hc.le
-      have heq : (2 * c + (5 / 2 : ℝ) * L) / c = 2 + (5 / 2 : ℝ) * (L / c) := by field_simp
-      linarith
-  have h2 : Tendsto (fun c => T c / (2 * c)) atTop (𝓝 1) := by
-    have heq : (fun c => T c / (2 * c)) = fun c => (T c / c) / 2 := by
-      ext c; ring
-    rw [heq]
-    simpa using h1.div_const 2
-  exact ⟨h1, h2⟩
+/-- The stopping time for constant initial velocity `c > 0`, as stated in Proposition 8. -/
+noncomputable def constantVelocityTime (L c : ℝ) : ℝ := c + L * ((⌈c / L - 1 / 2⌉ : ℤ) : ℝ)
+
+/-- One period `2L` of the motion lowers `c` by `L`. -/
+theorem proposition8_recursion {L c : ℝ} (hL : 0 < L) :
+    constantVelocityTime L c = 2 * L + constantVelocityTime L (c - L) := by
+  unfold constantVelocityTime
+  have h : c / L - 1 / 2 = ((c - L) / L - 1 / 2) + 1 := by field_simp; ring
+  rw [h, Int.ceil_add_one]
+  push_cast
+  ring
+
+/-- For `c = (k + 1/2) L + ε` with `0 < ε ≤ L` the formula gives `2c + L/2 - ε`; since
+    `osc(P₀) = 2c`, the additive constant `L/2` in Theorem 1 is optimal. -/
+theorem proposition8_excess {L ε : ℝ} (hL : 0 < L) (hε : 0 < ε) (hεL : ε ≤ L) (k : ℕ) :
+    constantVelocityTime L ((k + 1 / 2) * L + ε) = 2 * ((k + 1 / 2) * L + ε) + L / 2 - ε := by
+  unfold constantVelocityTime
+  have h : ⌈((k + 1 / 2) * L + ε) / L - 1 / 2⌉ = (k : ℤ) + 1 := by
+    have e : ((k + 1 / 2) * L + ε) / L - 1 / 2 = k + ε / L := by field_simp; ring
+    rw [e, Int.ceil_eq_iff]
+    push_cast
+    have h1 : 0 < ε / L := div_pos hε hL
+    have h2 : ε / L ≤ 1 := (div_le_one hL).mpr hεL
+    constructor <;> linarith
+  rw [h]
+  push_cast
+  ring
 
 end StringStopping

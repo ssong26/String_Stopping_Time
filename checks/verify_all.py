@@ -6,12 +6,11 @@ Reproducible Verification Suite for:
 
 Pure Python 3 (standard library only). Verifies:
   1. Exact parabolic stopping-time formula T_stop(c) = ceil(c/L - 1/2)_+ * L (away from jump thresholds).
-  2. Constant-velocity upper-bound & lower-bound spot check: 2c - L < T_stop(c) <= 2c + 5L/2.
-  3. Direct (s, p)-grid checks across N in {24, 48, 96}:
-       - Lemma 4 (P-Cutoff Equivalence) for BOTH U and V (reported separately from symmetry error),
-       - Lemma 6 (Symmetry) mesh-refinement convergence on {s + p > 2P},
-       - Pre-closure diagonal decay slope (W(t2)-W(t1))/(t2-t1) <= -2 along BOTH x=0 and x=L,
-       - Terminal vanishing W(s_*, s_*) = W(s_*+L, s_*-L) = 0.
+  2. Constant initial velocity: T_stop(c) = c + L*ceil(c/L - 1/2), and T_stop(c) <= 2c + L/2.
+  3. Direct checks on the (s, p)-grid for N in {24, 48, 96}, with the envelopes of Section 3:
+       - V <= A <= U, U = M_+ and V = M_- on s + p = 0, W nonincreasing in p (Lemma 4),
+       - symmetry of U and V on all of s + p >= 0 (Lemma 6), up to the mesh size,
+       - W(t+m, t-m) <= 2 osc(P0) - 2t for m = 0, L, and W = 0 there at t = osc(P0).
   4. Universal upper bound on rough discrete samples (distinguishing sampled vs continuous values).
   5. Threshold-sensitivity & mesh-refinement regression near c = 0.5*L (documenting unresolved
      finite-grid regimes).
@@ -78,7 +77,7 @@ def build_P0_from_funcs(u0p_fn, u1_fn, L=1.0, N=256):
 
 def theorem_bound(P0, L=1.0):
     osc = max(P0) - min(P0)
-    return osc + min(osc, L) + 1.5 * L
+    return osc + 0.5 * L
 
 
 def test_1_parabolic_family():
@@ -95,7 +94,7 @@ def test_1_parabolic_family():
         t_sim = simulate_characteristic(P0, L=L, t_max=10.0)
         t_exact = max(0, math.ceil(c / L - 0.5)) * L
         osc_cont = 2.0 * c
-        bnd_cont = osc_cont + min(osc_cont, L) + 1.5 * L
+        bnd_cont = osc_cont + 0.5 * L
         bnd_samp = theorem_bound(P0, L=L)
         ok = (t_sim is not None) and (abs(t_sim - t_exact) < 0.02) and (t_sim <= bnd_samp + 1e-6)
         all_ok = all_ok and ok
@@ -103,132 +102,106 @@ def test_1_parabolic_family():
     assert all_ok, "Parabolic check failed"
 
 
-def test_2_constant_velocity_spot_check():
+def test_2_constant_velocity():
     print("\n" + "=" * 84)
-    print("CHECK 2: Constant-Velocity Upper/Lower Bound Spot Check (L=1, N=256)")
-    print("         Verifies rigorous bracket 2c - L < T_stop(c) <= osc(P0) + min(osc,L) + 1.5L")
+    print("CHECK 2: Constant initial velocity, T_stop(c) = c + L*ceil(c/L - 1/2)  (L=1, N=256)")
+    print("         Close to c = (k+1/2)L the grid values are too small; they converge with N.")
     print("=" * 84)
-    L, N = 1.0, 256
-    print(f"{'c':>6} | {'LB 2c-L':>8} | {'Sim T_stop':>10} | {'Conj 2c+0.5L':>12} | {'Thm Bound':>10} | {'Pass':>4}")
-    print("-" * 66)
+    L = 1.0
+    print(f"{'c':>6} | {'Exact T':>8} | {'Sim N=64':>9} | {'Sim N=256':>9} | {'Bound':>8} | {'Pass':>4}")
+    print("-" * 60)
     all_ok = True
     for c in [0.25, 0.50, 0.55, 0.625, 1.00, 1.55, 1.625, 2.00, 2.55, 3.00]:
-        P0 = [c] * N + [-c] * N
-        t_sim = simulate_characteristic(P0, L=L, t_max=4.0 * c + 4.0)
-        lb = max(0.0, 2.0 * c - L)
-        bnd = theorem_bound(P0, L=L)
-        # Allow O(h) = L/N discretization tolerance on the lower bound
-        ok = (t_sim is not None) and (t_sim >= lb - 2.0 * L / N) and (t_sim <= bnd + 1e-6)
+        t = [simulate_characteristic([c] * N + [-c] * N, L=L, t_max=4.0 * c + 4.0) for N in (64, 256)]
+        exact = c + L * math.ceil(c / L - 0.5)
+        bnd = theorem_bound([c, -c], L=L)
+        ok = abs(t[1] - exact) < 0.1 and abs(t[1] - exact) <= abs(t[0] - exact) + 1e-9 and max(t) <= bnd + 1e-6
         all_ok = all_ok and ok
-        print(f"{c:6.3f} | {lb:8.4f} | {t_sim:10.4f} | {2*c + 0.5*L:12.4f} | {bnd:10.4f} | {'OK' if ok else 'FAIL':>4}")
-    assert all_ok, "Constant velocity spot check failed"
+        print(f"{c:6.3f} | {exact:8.4f} | {t[0]:9.4f} | {t[1]:9.4f} | {bnd:8.4f} | {'OK' if ok else 'FAIL':>4}")
+    assert all_ok, "Constant velocity check failed"
 
 
-def run_sp_grid_for_N(N):
+def run_sp_grid_for_N(N, blocks, osc):
+    """A(s, p) for a step function, and the envelopes with the extension of Section 3."""
     L = 1.0
-    P_per = 2.0 * L
-    M = 2 * N
-    ds = P_per / M
-
-    # Fixed piecewise-constant 8-block asymmetric profile (same continuum datum across N=24,48,96)
-    blocks = [-1.0, 2.0, -0.5, 1.5, -1.0, 0.5, 2.0, -1.5]
+    M = 2 * N                      # M cells per period P = 2L
+    ds = 2.0 * L / M
     raw = [blocks[(j * len(blocks)) // M] for j in range(M)]
     mean = sum(raw) / M
-    P0 = [v - mean for v in raw]
-    # Scale to osc(P0) = 5.0 (Delta = 10.0 > P = 2.0) so W(t, t) > 0 on [2.0, 2.5]
-    osc0 = max(P0) - min(P0)
-    P0 = [v * (5.0 / osc0) for v in P0]
-    Delta = 2.0 * (max(P0) - min(P0))  # = 10.0 > P = 2.0
+    raw = [v - mean for v in raw]
+    scale = osc / (max(raw) - min(raw))
+    P0 = [v * scale for v in raw]
+    Delta = 2.0 * osc
+    Mp, Mm = 2.0 * max(P0), 2.0 * min(P0)
 
-    K_max = int(round(2.0 * 8.5 / ds))
-    A_t = [[2.0 * P0[j] for j in range(M)]]
+    K_max = int(round(2.0 * (osc + 1.5) / ds)) + 2
+    A_t = [[2.0 * v for v in P0]]
     for k in range(K_max):
-        prev = A_t[-1]
-        nxt = prev[:]
+        prev, nxt = A_t[-1], A_t[-1][:]
         for i_s in range(M):
             i_p = (k - i_s) % M
             if i_s < i_p:
                 diff = prev[i_s] - prev[i_p]
-                ad = abs(diff)
-                delta = (ds if diff > 0.0 else -ds) if ad > 2.0 * ds else 0.5 * diff
+                delta = (ds if diff > 0.0 else -ds) if abs(diff) > 2.0 * ds else 0.5 * diff
                 nxt[i_s] = prev[i_s] - delta
                 nxt[i_p] = prev[i_p] + delta
         A_t.append(nxt)
 
-    def get_A(i_s, i_p):
-        return A_t[i_s + i_p][i_s % M]
-
-    # Check Lemma 4 (P-Cutoff Equivalence) for BOTH U and V on {s + p > P}
-    max_u_cut_err = 0.0
-    max_v_cut_err = 0.0
-    step = max(1, M // 16)
-    for i_s in range(M, 2 * M, step):
-        for i_p in range(M // 2, 2 * M, step):
-            if i_s + i_p <= M:
-                continue
-            u_cut = max(get_A(y, i_p) - abs(y - i_s) * ds for y in range(i_s - M, i_s + M + 1))
-            v_cut = min(get_A(y, i_p) + abs(y - i_s) * ds for y in range(i_s - M, i_s + M + 1))
-            y_lo = max(-i_p, i_s - 3 * M)
-            y_hi = min(K_max - i_p, i_s + 3 * M)
-            u_unr = max(get_A(y, i_p) - abs(y - i_s) * ds for y in range(y_lo, y_hi + 1))
-            v_unr = min(get_A(y, i_p) + abs(y - i_s) * ds for y in range(y_lo, y_hi + 1))
-            max_u_cut_err = max(max_u_cut_err, abs(u_unr - u_cut))
-            max_v_cut_err = max(max_v_cut_err, abs(v_unr - v_cut))
-
     def get_UV(i_s, i_p):
-        u_val = max(get_A(y, i_p) - abs(y - i_s) * ds for y in range(i_s - M, i_s + M + 1))
-        v_val = min(get_A(y, i_p) + abs(y - i_s) * ds for y in range(i_s - M, i_s + M + 1))
-        return u_val, v_val
+        # labels y < -p contribute 2 P0(y) -+ (s + p); one period of them is enough
+        k = i_s + i_p
+        u, v = Mp - k * ds, Mm + k * ds
+        for y in range(max(-i_p, i_s - k), i_s + int(Delta / ds) + 2):
+            if y + i_p > K_max:
+                break
+            a, d = A_t[y + i_p][y % M], abs(y - i_s) * ds
+            u, v = max(u, a - d), min(v, a + d)
+        return u, v
 
-    # Check Lemma 6 (Symmetry on s + p > 2P)
-    max_sym_err = 0.0
-    for i_s in range(M, 2 * M, step):
-        for i_p in range(M + 1, 2 * M, step):
-            if i_s + i_p <= 2 * M:
-                continue
-            u1, v1 = get_UV(i_s, i_p)
+    n = int(round(osc / ds))
+    err_init = err_brk = err_mono = err_sym = err_decay = 0.0
+    step = max(1, M // 12)
+    for i_s in range(0, M, step):
+        u, v = get_UV(i_s, -i_s)
+        err_init = max(err_init, abs(u - Mp), abs(v - Mm))
+        w_old = Delta
+        for i_p in range(-i_s, 2 * n - i_s, step):
+            u, v = get_UV(i_s, i_p)
+            a = A_t[i_s + i_p][i_s % M]
+            err_brk = max(err_brk, a - u, v - a)
+            err_mono = max(err_mono, (u - v) - w_old)
+            w_old = u - v
             u2, v2 = get_UV(i_p, i_s)
-            max_sym_err = max(max_sym_err, abs(u1 - u2), abs(v1 - v2))
-
-    # Pre-closure secant slopes along x=0 and x=L over [2.0, 2.5]
-    # Note: W(2.0, 2.0) > 0 for this datum; measure (W(2.5) - W(2.0)) / 0.5
-    i_t1 = int(round(2.0 / ds))
-    i_t2 = int(round(2.5 / ds))
-    u1a, v1a = get_UV(i_t1, i_t1)
-    u2a, v2a = get_UV(i_t2, i_t2)
-    slope_x0 = ((u2a - v2a) - (u1a - v1a)) / 0.5 if (u2a - v2a) > 1e-6 else None
-
-    u1b, v1b = get_UV(i_t1 + N, i_t1 - N)
-    u2b, v2b = get_UV(i_t2 + N, i_t2 - N)
-    slope_xL = ((u2b - v2b) - (u1b - v1b)) / 0.5 if (u2b - v2b) > 1e-6 else None
-
-    # Terminal vanishing at s_* = (2 + 2 + 10)/2 = 7.0
-    i_star = int(round(7.0 / ds))
-    u_d1, v_d1 = get_UV(i_star, i_star)
-    u_d2, v_d2 = get_UV(i_star + N, i_star - N)
-    return max_u_cut_err, max_v_cut_err, max_sym_err, slope_x0, slope_xL, u_d1 - v_d1, u_d2 - v_d2
+            err_sym = max(err_sym, abs(u - u2), abs(v - v2))
+    end = 0.0
+    for m in (0, N):
+        for i_t in range(0, n + 1):
+            u, v = get_UV(i_t + m, i_t - m)
+            err_decay = max(err_decay, (u - v) - (Delta - 2.0 * i_t * ds))
+        end = max(end, u - v)
+    return err_init, err_brk, err_mono, err_sym, err_decay, end, ds
 
 
 def test_3_sp_grid_lemmas():
     print("\n" + "=" * 84)
-    print("CHECK 3: Direct (s, p)-Grid Verification Across Mesh Refinement (N = 24, 48, 96)")
-    print("         Separately reports U/V cutoff errors, symmetry errors, pre-closure slopes,")
-    print("         and terminal vanishing W(s_*, s_*) = W(s_*+L, s_*-L) = 0.")
+    print("CHECK 3: Envelopes from the initial time on, for N = 24, 48, 96")
+    print("         init: U = M_+, V = M_- on s+p = 0;  bracket: V <= A <= U;  mono: W nonincreasing")
+    print("         sym: U, V symmetric;  decay: excess of W(t+m,t-m) over 2 osc - 2t;  end: W at t = osc")
     print("=" * 84)
-    print(f"{'N':>4} | {'U_cut err':>9} | {'V_cut err':>9} | {'Sym err':>9} | {'dW/dt (x=0)':>11} | {'dW/dt (x=L)':>11} | {'W(s_*)':>9}")
+    print(f"{'data':>8} | {'N':>3} | {'init':>8} | {'bracket':>8} | {'mono':>8} | {'sym':>8} | {'decay':>8} | {'end':>8}")
     print("-" * 78)
-    for N in [24, 48, 96]:
-        u_err, v_err, sym_err, sx0, sxL, wd1, wd2 = run_sp_grid_for_N(N)
-        sx0_s = f"{sx0:11.4f}" if sx0 is not None else "   (closed)"
-        sxL_s = f"{sxL:11.4f}" if sxL is not None else "   (closed)"
-        print(f"{N:4d} | {u_err:9.2e} | {v_err:9.2e} | {sym_err:9.4f} | {sx0_s} | {sxL_s} | {max(wd1, wd2):9.2e}")
-        assert u_err < 1e-12 and v_err < 1e-12, "P-Cutoff Equivalence failed!"
-        assert max(wd1, wd2) < 1e-9, "Terminal vanishing failed!"
-        if sx0 is not None:
-            assert sx0 <= -1.85, f"Pre-closure slope at x=0 too slow: {sx0}"
-        if sxL is not None:
-            assert sxL <= -1.85, f"Pre-closure slope at x=L too slow: {sxL}"
-    print("  -> ALL ASSERTED (s, p)-GRID CHECKS PASSED (U/V cutoff exact, terminal gaps 0, secant slopes <= -1.85)!")
+    data = {
+        "steps": ([-1.0, 2.0, -0.5, 1.5, -1.0, 0.5, 2.0, -1.5], 5.0),
+        "velocity": ([1.0, -1.0], 1.25),
+        "small": ([1.0, 0.0, -1.0, 0.5, 1.0, -1.0], 0.5),
+    }
+    for name, (blocks, osc) in data.items():
+        for N in [24, 48, 96]:
+            e = run_sp_grid_for_N(N, blocks, osc)
+            print(f"{name:>8} | {N:3d} | " + " | ".join(f"{max(0.0, v):8.1e}" for v in e[:6]))
+            ds = e[6]
+            assert max(e[:3]) < 1e-9, "init, bracket or monotonicity failed"
+            assert max(e[3:6]) <= 4.0 * ds + 1e-9, "symmetry, decay or end value above the mesh size"
 
 
 def test_4_rough_discrete_samples():
@@ -320,7 +293,7 @@ def test_5_threshold_sensitivity_regression():
 
 if __name__ == "__main__":
     test_1_parabolic_family()
-    test_2_constant_velocity_spot_check()
+    test_2_constant_velocity()
     test_3_sp_grid_lemmas()
     test_4_rough_discrete_samples()
     test_5_threshold_sensitivity_regression()

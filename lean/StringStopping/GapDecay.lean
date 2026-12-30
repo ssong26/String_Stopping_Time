@@ -8,7 +8,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 This module proves over `ℝ`:
 - `L1_translation_tendsto_zero`: strong continuity of translations in `L¹(ℝ)`;
-- 2D Lipschitzness of `U`, `V`, `W` on open rectangles in `{s + p > R}`;
+- 2D Lipschitzness of `U`, `V`, `W` on rectangles;
 - **Lemma 7** (`gap_decay_outside_B`): for any shift `m` with `2m = km * P`,
   `fderiv (uncurry W) (s, p) (1, 0) + fderiv (uncurry W) (s, p) (0, 1) ≤ -2`
   for a.e. `(s, p) ∈ Q_m \ B_m`.
@@ -126,56 +126,40 @@ variable {L : ℝ} {hL : 0 < L} (sol : CharacteristicSolution L hL)
 
 /-! ## Section 2: 2D Lipschitzness & Partial Derivatives from Fréchet Derivatives -/
 
-lemma U_lipschitzOn_rect {R a b c d : ℝ}
-    (hR : min sol.Δ sol.P < R) (hdom : R < a + c) :
+lemma U_lipschitzOn_rect {a b c d : ℝ} :
     LipschitzOnWith 2 (Function.uncurry sol.U) (Ioo a b ×ˢ Ioo c d) := by
-  refine LipschitzOnWith.of_dist_le_mul fun z1 hz1 z2 hz2 => ?_
+  refine LipschitzOnWith.of_dist_le_mul fun z1 _ z2 _ => ?_
   simp only [NNReal.coe_ofNat, Function.uncurry, Real.dist_eq]
-  have h1 := sol.U_lip_snd (s := z1.1) (p1 := z1.2) (p2 := z2.2) hR
-    (by linarith [hz1.1.1, hz1.2.1]) (by linarith [hz1.1.1, hz2.2.1])
+  have h1 := sol.U_lip_snd z1.1 z1.2 z2.2
   have h2 := sol.U_lip_fst z2.2 z1.1 z2.1
   have hd1 : |z1.1 - z2.1| ≤ dist z1 z2 := by
     rw [Prod.dist_eq, ← Real.dist_eq]; exact le_max_left _ _
   have hd2 : |z1.2 - z2.2| ≤ dist z1 z2 := by
     rw [Prod.dist_eq, ← Real.dist_eq]; exact le_max_right _ _
-  have htri : |sol.U z1.1 z1.2 - sol.U z2.1 z2.2| ≤
-      |sol.U z1.1 z1.2 - sol.U z1.1 z2.2| + |sol.U z1.1 z2.2 - sol.U z2.1 z2.2| := by
-    simpa [sub_add_sub_cancel] using abs_add_le (sol.U z1.1 z1.2 - sol.U z1.1 z2.2)
-      (sol.U z1.1 z2.2 - sol.U z2.1 z2.2)
-  linarith
+  rw [abs_le] at h1 h2 ⊢
+  constructor <;> linarith [h1.1, h1.2, h2.1, h2.2]
 
-lemma V_lipschitzOn_rect {R a b c d : ℝ}
-    (hR : min sol.Δ sol.P < R) (hdom : R < a + c) :
+lemma V_lipschitzOn_rect {a b c d : ℝ} :
     LipschitzOnWith 2 (Function.uncurry sol.V) (Ioo a b ×ˢ Ioo c d) := by
-  refine LipschitzOnWith.of_dist_le_mul fun z1 hz1 z2 hz2 => ?_
+  refine LipschitzOnWith.of_dist_le_mul fun z1 _ z2 _ => ?_
   simp only [NNReal.coe_ofNat, Function.uncurry, Real.dist_eq]
-  have h1 := sol.V_lip_snd (s := z1.1) (p1 := z1.2) (p2 := z2.2) hR
-    (by linarith [hz1.1.1, hz1.2.1]) (by linarith [hz1.1.1, hz2.2.1])
+  have h1 := sol.V_lip_snd z1.1 z1.2 z2.2
   have h2 := sol.V_lip_fst z2.2 z1.1 z2.1
   have hd1 : |z1.1 - z2.1| ≤ dist z1 z2 := by
     rw [Prod.dist_eq, ← Real.dist_eq]; exact le_max_left _ _
   have hd2 : |z1.2 - z2.2| ≤ dist z1 z2 := by
     rw [Prod.dist_eq, ← Real.dist_eq]; exact le_max_right _ _
-  have htri : |sol.V z1.1 z1.2 - sol.V z2.1 z2.2| ≤
-      |sol.V z1.1 z1.2 - sol.V z1.1 z2.2| + |sol.V z1.1 z2.2 - sol.V z2.1 z2.2| := by
-    simpa [sub_add_sub_cancel] using abs_add_le (sol.V z1.1 z1.2 - sol.V z1.1 z2.2)
-      (sol.V z1.1 z2.2 - sol.V z2.1 z2.2)
-  linarith
+  rw [abs_le] at h1 h2 ⊢
+  constructor <;> linarith [h1.1, h1.2, h2.1, h2.2]
 
-lemma W_lipschitzOn_rect {R a b c d : ℝ}
-    (hR : min sol.Δ sol.P < R) (hdom : R < a + c) :
+lemma W_lipschitzOn_rect {a b c d : ℝ} :
     LipschitzOnWith 4 (Function.uncurry sol.W) (Ioo a b ×ˢ Ioo c d) := by
   refine LipschitzOnWith.of_dist_le_mul fun z1 hz1 z2 hz2 => ?_
-  have hU := (sol.U_lipschitzOn_rect hR hdom (b := b) (d := d)).dist_le_mul z1 hz1 z2 hz2
-  have hV := (sol.V_lipschitzOn_rect hR hdom (b := b) (d := d)).dist_le_mul z1 hz1 z2 hz2
+  have hU := (sol.U_lipschitzOn_rect (a := a) (b := b) (c := c) (d := d)).dist_le_mul z1 hz1 z2 hz2
+  have hV := (sol.V_lipschitzOn_rect (a := a) (b := b) (c := c) (d := d)).dist_le_mul z1 hz1 z2 hz2
   simp only [NNReal.coe_ofNat, Function.uncurry, Real.dist_eq, W] at hU hV ⊢
-  have htri : |sol.U z1.1 z1.2 - sol.V z1.1 z1.2 - (sol.U z2.1 z2.2 - sol.V z2.1 z2.2)| ≤
-      |sol.U z1.1 z1.2 - sol.U z2.1 z2.2| + |sol.V z1.1 z1.2 - sol.V z2.1 z2.2| := by
-    have : sol.U z1.1 z1.2 - sol.V z1.1 z1.2 - (sol.U z2.1 z2.2 - sol.V z2.1 z2.2) =
-        (sol.U z1.1 z1.2 - sol.U z2.1 z2.2) + -(sol.V z1.1 z1.2 - sol.V z2.1 z2.2) := by ring
-    rw [this]
-    exact (abs_add_le _ _).trans (by rw [abs_neg])
-  linarith
+  rw [abs_le] at hU hV ⊢
+  constructor <;> linarith [hU.1, hU.2, hV.1, hV.2]
 
 /-- Extracting 1D partial derivatives from a 2D Fréchet derivative. -/
 lemma hasDerivAt_snd_of_hasFDerivAt {F : ℝ → ℝ → ℝ} {Llin : ℝ × ℝ →L[ℝ] ℝ} {s p : ℝ}
@@ -232,57 +216,51 @@ lemma measurable_indicator_of_continuousOn_open {X Y : Type*}
   exact h1.measurableSet.union h2
 
 /-- **Lemma 7 (Gap decay outside `B`)**:
-    Let `R > min(Δ, P)`, `t0 = (R + P)/2`, `T > t0`, `m` with `2m = km * P`,
-    and `Q = (t0 + m, T + m) × (t0 - m, T - m)`. Suppose `W(T + m, T - m) > 0`.
-    Let `SV = {s ∈ (t0+m, T+m) ∩ 𝒮 | A(s, T-m) = V(s, T-m)}` and
-    `SU = {s ∈ (t0+m, T+m) ∩ 𝒮 | A(s, T-m) = U(s, T-m)}`, and
+    Let `T > 0`, `m` with `2m = km * P`, and `Q = (m, T + m) × (-m, T - m)`. Suppose `W(T + m, T - m) > 0`.
+    Let `SV = {s ∈ (m, T+m) ∩ 𝒮 | A(s, T-m) = V(s, T-m)}` and
+    `SU = {s ∈ (m, T+m) ∩ 𝒮 | A(s, T-m) = U(s, T-m)}`, and
     `B = {(s, p) | (s ∈ SV ∧ p + 2m ∈ SU) ∨ (s ∈ SU ∧ p + 2m ∈ SV)}`.
     Then for a.e. `z ∈ Q`:
     `W` is Fréchet differentiable at `z`, and `z ∉ B → fderiv W z (1, 0) + fderiv W z (0, 1) ≤ -2`. -/
-theorem gap_decay_outside_B {R T m : ℝ} {km : ℤ}
-    (hR : min sol.Δ sol.P < R)
+theorem gap_decay_outside_B {T m : ℝ} {km : ℤ}
     (hm : 2 * m = (km : ℝ) * sol.P)
-    (hT : (R + sol.P) / 2 < T)
     (hW_pos : 0 < sol.W (T + m) (T - m)) :
-    let t0 := (R + sol.P) / 2
-    let Q := Ioo (t0 + m) (T + m) ×ˢ Ioo (t0 - m) (T - m)
-    let SV := { s ∈ Ioo (t0 + m) (T + m) ∩ sol.S | sol.A s (T - m) = sol.V s (T - m) }
-    let SU := { s ∈ Ioo (t0 + m) (T + m) ∩ sol.S | sol.A s (T - m) = sol.U s (T - m) }
+    let Q := Ioo (m) (T + m) ×ˢ Ioo (-m) (T - m)
+    let SV := { s ∈ Ioo (m) (T + m) ∩ sol.S | sol.A s (T - m) = sol.V s (T - m) }
+    let SU := { s ∈ Ioo (m) (T + m) ∩ sol.S | sol.A s (T - m) = sol.U s (T - m) }
     let B := { z : ℝ × ℝ | (z.1 ∈ SV ∧ z.2 + 2 * m ∈ SU) ∨ (z.1 ∈ SU ∧ z.2 + 2 * m ∈ SV) }
     ∀ᵐ z ∂((volume.prod volume).restrict Q),
       DifferentiableAt ℝ (Function.uncurry sol.W) z ∧
       (z ∉ B → fderiv ℝ (Function.uncurry sol.W) z (1, 0) +
                fderiv ℝ (Function.uncurry sol.W) z (0, 1) ≤ -2) := by
-  intro t0 Q SV SU B
+  intro Q SV SU B
   have hQ_meas : MeasurableSet Q := measurableSet_Ioo.prod measurableSet_Ioo
   have hQ_open : IsOpen Q := isOpen_Ioo.prod isOpen_Ioo
-  have hR_dom : R < (t0 + m) + (t0 - m) := by simp only [t0]; linarith [sol.hP_pos]
-  have hR_pos : 0 < R := lt_of_le_of_lt (le_min sol.hΔ_nonneg sol.hP_pos.le) hR
-  -- Symmetric partner rectangle `Q_sw := Prod.swap '' Q = Ioo (t0 - m) (T - m) ×ˢ Ioo (t0 + m) (T + m)`
-  let Qsw : Set (ℝ × ℝ) := Ioo (t0 - m) (T - m) ×ˢ Ioo (t0 + m) (T + m)
+  -- Symmetric partner rectangle `Q_sw := Prod.swap '' Q = Ioo (-m) (T - m) ×ˢ Ioo (m) (T + m)`
+  let Qsw : Set (ℝ × ℝ) := Ioo (-m) (T - m) ×ˢ Ioo (m) (T + m)
   have hQsw_meas : MeasurableSet Qsw := measurableSet_Ioo.prod measurableSet_Ioo
   have hQsw_open : IsOpen Qsw := isOpen_Ioo.prod isOpen_Ioo
   -- Step 1: 2D Rademacher on `U`, `V` on `Q` and on `Qsw`
   have hU_diff_Q : ∀ᵐ z ∂((volume.prod volume).restrict Q),
       DifferentiableAt ℝ (Function.uncurry sol.U) z := by
-    have hlip := sol.U_lipschitzOn_rect hR hR_dom (b := T + m) (d := T - m)
+    have hlip := sol.U_lipschitzOn_rect (a := m) (b := T + m) (c := -m) (d := T - m)
     filter_upwards [hlip.ae_differentiableWithinAt hQ_meas, ae_restrict_mem hQ_meas] with z hdw hz
     exact hdw.differentiableAt (hQ_open.mem_nhds hz)
   have hV_diff_Q : ∀ᵐ z ∂((volume.prod volume).restrict Q),
       DifferentiableAt ℝ (Function.uncurry sol.V) z := by
-    have hlip := sol.V_lipschitzOn_rect hR hR_dom (b := T + m) (d := T - m)
+    have hlip := sol.V_lipschitzOn_rect (a := m) (b := T + m) (c := -m) (d := T - m)
     filter_upwards [hlip.ae_differentiableWithinAt hQ_meas, ae_restrict_mem hQ_meas] with z hdw hz
     exact hdw.differentiableAt (hQ_open.mem_nhds hz)
   have hU_diff_Qsw : ∀ᵐ z ∂((volume.prod volume).restrict Qsw),
       DifferentiableAt ℝ (Function.uncurry sol.U) z := by
-    have hlip := sol.U_lipschitzOn_rect hR (by linarith [sol.hP_pos] : R < (t0 - m) + (t0 + m))
-      (b := T - m) (d := T + m)
+    have hlip := sol.U_lipschitzOn_rect
+      (a := -m) (b := T - m) (c := m) (d := T + m)
     filter_upwards [hlip.ae_differentiableWithinAt hQsw_meas, ae_restrict_mem hQsw_meas] with z hdw hz
     exact hdw.differentiableAt (hQsw_open.mem_nhds hz)
   have hV_diff_Qsw : ∀ᵐ z ∂((volume.prod volume).restrict Qsw),
       DifferentiableAt ℝ (Function.uncurry sol.V) z := by
-    have hlip := sol.V_lipschitzOn_rect hR (by linarith [sol.hP_pos] : R < (t0 - m) + (t0 + m))
-      (b := T - m) (d := T + m)
+    have hlip := sol.V_lipschitzOn_rect
+      (a := -m) (b := T - m) (c := m) (d := T + m)
     filter_upwards [hlip.ae_differentiableWithinAt hQsw_meas, ae_restrict_mem hQsw_meas] with z hdw hz
     exact hdw.differentiableAt (hQsw_open.mem_nhds hz)
   -- Pull back `Qsw` differentiability to `Q` via `Measure.measurePreserving_swap`
@@ -304,10 +282,10 @@ theorem gap_decay_outside_B {R T m : ℝ} {km : ℤ}
   -- Notice `U` and `V` are continuous on `Q`, hence measurable on `Q`, and `fderiv` is measurable!
   have hU_meas_Q : Measurable (Q.indicator (Function.uncurry sol.U)) :=
     measurable_indicator_of_continuousOn_open hQ_open
-      (sol.U_lipschitzOn_rect hR hR_dom (b := T + m) (d := T - m)).continuousOn
+      (sol.U_lipschitzOn_rect (a := m) (b := T + m) (c := -m) (d := T - m)).continuousOn
   have hV_meas_Q : Measurable (Q.indicator (Function.uncurry sol.V)) :=
     measurable_indicator_of_continuousOn_open hQ_open
-      (sol.V_lipschitzOn_rect hR hR_dom (b := T + m) (d := T - m)).continuousOn
+      (sol.V_lipschitzOn_rect (a := m) (b := T + m) (c := -m) (d := T - m)).continuousOn
   have hU2_meas : Measurable (fun z : ℝ × ℝ => fderiv ℝ (Function.uncurry sol.U) z (0, 1)) :=
     measurable_fderiv_apply_const ℝ (Function.uncurry sol.U) (0, 1)
   have hV2_meas : Measurable (fun z : ℝ × ℝ => fderiv ℝ (Function.uncurry sol.V) z (0, 1)) :=
@@ -367,7 +345,7 @@ theorem gap_decay_outside_B {R T m : ℝ} {km : ℤ}
           ({ z : ℝ × ℝ | sol.A z.1 z.2 = Q.indicator (Function.uncurry sol.U) z }ᶜ ∪
             { z : ℝ × ℝ | fderiv ℝ (Function.uncurry sol.U) z (0, 1) =
               -sol.f_tilde ((z.1 + z.2) / 2) ((z.1 - z.2) / 2) })))) := by
-        ext z; simp only [P_set, mem_union, mem_compl_iff, mem_inter_iff, mem_setOf_eq, imp_iff_not_or]
+        ext z; simp only [P_set, mem_union, mem_compl_iff, mem_inter_iff, mem_ofPred_eq, imp_iff_not_or]
       rw [heq]
       exact hQ_meas.compl.union
         ((m1.compl.union m2).inter
@@ -380,22 +358,22 @@ theorem gap_decay_outside_B {R T m : ℝ} {km : ℤ}
       have hUd_slice := Measure.ae_ae_of_ae_prod ((ae_restrict_iff' hQ_meas).mp hU_diff_Q)
       have hVd_slice := Measure.ae_ae_of_ae_prod ((ae_restrict_iff' hQ_meas).mp hV_diff_Q)
       filter_upwards [sol.hS_ae, hUd_slice, hVd_slice] with s hsS hUd_s hVd_s
-      by_cases hsQ : s ∈ Ioo (t0 + m) (T + m)
-      · have hsQ' := hsQ; simp only [t0] at hsQ'
-        have hsub_A : Ioo (t0 - m) (T - m) ⊆ Ioi (-s) := fun p hp => by
-          simp only [t0, mem_Ioo] at hp
-          show -s < p; linarith [hsQ'.1, hp.1, sol.hP_pos, hR_pos]
-        have hsub_R : Ioo (t0 - m) (T - m) ⊆ Ioi (R - s) := fun p hp => by
-          simp only [t0, mem_Ioo] at hp
-          show R - s < p; linarith [hsQ'.1, hp.1, sol.hP_pos]
+      by_cases hsQ : s ∈ Ioo (m) (T + m)
+      · have hsQ' := hsQ
+        have hsub_A : Ioo (-m) (T - m) ⊆ Ioi (-s) := fun p hp => by
+          simp only [mem_Ioo] at hp
+          show -s < p; linarith [hsQ'.1, hp.1]
+        have hsub_R : Ioo (-m) (T - m) ⊆ Ioi (-s) := fun p hp => by
+          simp only [mem_Ioo] at hp
+          show -s < p; linarith [hsQ'.1, hp.1]
         have hA_ae := (ae_restrict_iff' measurableSet_Ioo).mp
           (ae_restrict_of_ae_restrict_of_subset hsub_A (sol.hA_deriv s hsS))
         have hU_sp := (ae_restrict_iff' measurableSet_Ioo).mp
-          (ae_restrict_of_ae_restrict_of_subset hsub_R (sol.envelope_speeds_U hR s))
+          (ae_restrict_of_ae_restrict_of_subset hsub_R (sol.envelope_speeds_U s))
         have hV_sp := (ae_restrict_iff' measurableSet_Ioo).mp
-          (ae_restrict_of_ae_restrict_of_subset hsub_R (sol.envelope_speeds_V hR s))
+          (ae_restrict_of_ae_restrict_of_subset hsub_R (sol.envelope_speeds_V s))
         filter_upwards [hUd_s, hVd_s, hA_ae, hU_sp, hV_sp] with p hUd hVd hA hUs hVs hzQ
-        have hpQ : p ∈ Ioo (t0 - m) (T - m) := hzQ.2
+        have hpQ : p ∈ Ioo (-m) (T - m) := hzQ.2
         have hUd' := hasDerivAt_snd_of_hasFDerivAt (hUd hzQ).hasFDerivAt
         have hVd' := hasDerivAt_snd_of_hasFDerivAt (hVd hzQ).hasFDerivAt
         simp only [Set.indicator_of_mem hzQ, Function.uncurry]
@@ -406,9 +384,9 @@ theorem gap_decay_outside_B {R T m : ℝ} {km : ℤ}
           have hmin : IsLocalMin (fun q => sol.A s q - sol.V s q) p := by
             filter_upwards [isOpen_Ioo.mem_nhds hpQ] with q hq
             show sol.A s p - sol.V s p ≤ sol.A s q - sol.V s q
-            have hq' := hq; simp only [t0] at hq'
+            have hq' := hq
             have hVA := (sol.V_le_A_le_U (s := s) (p := q) hsS
-              (by linarith [hsQ'.1, hq'.1, sol.hP_pos, hR_pos])).1
+              (by linarith [hsQ'.1, hq'.1])).1
             linarith
           have hd_diff := (hA hpQ).1.sub hVd'
           have h0 := IsLocalMin.hasDerivAt_eq_zero hmin hd_diff
@@ -418,9 +396,9 @@ theorem gap_decay_outside_B {R T m : ℝ} {km : ℤ}
           have hmin : IsLocalMin (fun q => sol.U s q - sol.A s q) p := by
             filter_upwards [isOpen_Ioo.mem_nhds hpQ] with q hq
             show sol.U s p - sol.A s p ≤ sol.U s q - sol.A s q
-            have hq' := hq; simp only [t0] at hq'
+            have hq' := hq
             have hAU := (sol.V_le_A_le_U (s := s) (p := q) hsS
-              (by linarith [hsQ'.1, hq'.1, sol.hP_pos, hR_pos])).2
+              (by linarith [hsQ'.1, hq'.1])).2
             linarith
           have hd_diff := hUd'.sub (hA hpQ).1
           have h0 := IsLocalMin.hasDerivAt_eq_zero hmin hd_diff
@@ -440,10 +418,10 @@ theorem gap_decay_outside_B {R T m : ℝ} {km : ℤ}
         fderiv ℝ (Function.uncurry sol.U) z (0, 1) = -sol.f_tilde ((z.1 + z.2) / 2) ((z.1 - z.2) / 2)) := by
     have hU_meas_Qsw : Measurable (Qsw.indicator (Function.uncurry sol.U)) :=
       measurable_indicator_of_continuousOn_open hQsw_open
-        (sol.U_lipschitzOn_rect hR (by simp only [t0]; linarith [sol.hP_pos]) (b := T - m) (d := T + m)).continuousOn
+        (sol.U_lipschitzOn_rect (a := -m) (b := T - m) (c := m) (d := T + m)).continuousOn
     have hV_meas_Qsw : Measurable (Qsw.indicator (Function.uncurry sol.V)) :=
       measurable_indicator_of_continuousOn_open hQsw_open
-        (sol.V_lipschitzOn_rect hR (by simp only [t0]; linarith [sol.hP_pos]) (b := T - m) (d := T + m)).continuousOn
+        (sol.V_lipschitzOn_rect (a := -m) (b := T - m) (c := m) (d := T + m)).continuousOn
     let P_set : Set (ℝ × ℝ) :=
       { z | z ∈ Qsw →
         (sol.A z.2 z.1 < Qsw.indicator (Function.uncurry sol.U) z →
@@ -484,7 +462,7 @@ theorem gap_decay_outside_B {R T m : ℝ} {km : ℤ}
           ({ z : ℝ × ℝ | sol.A z.1 z.2 = Qsw.indicator (Function.uncurry sol.U) z }ᶜ ∪
             { z : ℝ × ℝ | fderiv ℝ (Function.uncurry sol.U) z (0, 1) =
               -sol.f_tilde ((z.1 + z.2) / 2) ((z.1 - z.2) / 2) })))) := by
-        ext z; simp only [P_set, mem_union, mem_compl_iff, mem_inter_iff, mem_setOf_eq, imp_iff_not_or]
+        ext z; simp only [P_set, mem_union, mem_compl_iff, mem_inter_iff, mem_ofPred_eq, imp_iff_not_or]
       rw [heq]
       exact hQsw_meas.compl.union
         ((m1.compl.union m2).inter
@@ -496,22 +474,22 @@ theorem gap_decay_outside_B {R T m : ℝ} {km : ℤ}
       have hUd_slice := Measure.ae_ae_of_ae_prod ((ae_restrict_iff' hQsw_meas).mp hU_diff_Qsw)
       have hVd_slice := Measure.ae_ae_of_ae_prod ((ae_restrict_iff' hQsw_meas).mp hV_diff_Qsw)
       filter_upwards [sol.hS_ae, hUd_slice, hVd_slice] with s hsS hUd_s hVd_s
-      by_cases hsQ : s ∈ Ioo (t0 - m) (T - m)
-      · have hsQ' := hsQ; simp only [t0] at hsQ'
-        have hsub_A : Ioo (t0 + m) (T + m) ⊆ Ioi (-s) := fun p hp => by
-          simp only [t0, mem_Ioo] at hp
-          show -s < p; linarith [hsQ'.1, hp.1, sol.hP_pos, hR_pos]
-        have hsub_R : Ioo (t0 + m) (T + m) ⊆ Ioi (R - s) := fun p hp => by
-          simp only [t0, mem_Ioo] at hp
-          show R - s < p; linarith [hsQ'.1, hp.1, sol.hP_pos]
+      by_cases hsQ : s ∈ Ioo (-m) (T - m)
+      · have hsQ' := hsQ
+        have hsub_A : Ioo (m) (T + m) ⊆ Ioi (-s) := fun p hp => by
+          simp only [mem_Ioo] at hp
+          show -s < p; linarith [hsQ'.1, hp.1]
+        have hsub_R : Ioo (m) (T + m) ⊆ Ioi (-s) := fun p hp => by
+          simp only [mem_Ioo] at hp
+          show -s < p; linarith [hsQ'.1, hp.1]
         have hA_ae := (ae_restrict_iff' measurableSet_Ioo).mp
           (ae_restrict_of_ae_restrict_of_subset hsub_A (sol.hA_deriv s hsS))
         have hU_sp := (ae_restrict_iff' measurableSet_Ioo).mp
-          (ae_restrict_of_ae_restrict_of_subset hsub_R (sol.envelope_speeds_U hR s))
+          (ae_restrict_of_ae_restrict_of_subset hsub_R (sol.envelope_speeds_U s))
         have hV_sp := (ae_restrict_iff' measurableSet_Ioo).mp
-          (ae_restrict_of_ae_restrict_of_subset hsub_R (sol.envelope_speeds_V hR s))
+          (ae_restrict_of_ae_restrict_of_subset hsub_R (sol.envelope_speeds_V s))
         filter_upwards [hUd_s, hVd_s, hA_ae, hU_sp, hV_sp] with p hUd hVd hA hUs hVs hzQ
-        have hpQ : p ∈ Ioo (t0 + m) (T + m) := hzQ.2
+        have hpQ : p ∈ Ioo (m) (T + m) := hzQ.2
         have hUd' := hasDerivAt_snd_of_hasFDerivAt (hUd hzQ).hasFDerivAt
         have hVd' := hasDerivAt_snd_of_hasFDerivAt (hVd hzQ).hasFDerivAt
         simp only [Set.indicator_of_mem hzQ, Function.uncurry]
@@ -521,9 +499,9 @@ theorem gap_decay_outside_B {R T m : ℝ} {km : ℤ}
           have hmin : IsLocalMin (fun q => sol.A s q - sol.V s q) p := by
             filter_upwards [isOpen_Ioo.mem_nhds hpQ] with q hq
             show sol.A s p - sol.V s p ≤ sol.A s q - sol.V s q
-            have hq' := hq; simp only [t0] at hq'
+            have hq' := hq
             have hVA := (sol.V_le_A_le_U (s := s) (p := q) hsS
-              (by linarith [hsQ'.1, hq'.1, sol.hP_pos, hR_pos])).1
+              (by linarith [hsQ'.1, hq'.1])).1
             linarith
           have h0 := IsLocalMin.hasDerivAt_eq_zero hmin ((hA hpQ).1.sub hVd')
           linarith
@@ -531,9 +509,9 @@ theorem gap_decay_outside_B {R T m : ℝ} {km : ℤ}
           have hmin : IsLocalMin (fun q => sol.U s q - sol.A s q) p := by
             filter_upwards [isOpen_Ioo.mem_nhds hpQ] with q hq
             show sol.U s p - sol.A s p ≤ sol.U s q - sol.A s q
-            have hq' := hq; simp only [t0] at hq'
+            have hq' := hq
             have hAU := (sol.V_le_A_le_U (s := s) (p := q) hsS
-              (by linarith [hsQ'.1, hq'.1, sol.hP_pos, hR_pos])).2
+              (by linarith [hsQ'.1, hq'.1])).2
             linarith
           have h0 := IsLocalMin.hasDerivAt_eq_zero hmin (hUd'.sub (hA hpQ).1)
           linarith
@@ -570,7 +548,6 @@ theorem gap_decay_outside_B {R T m : ℝ} {km : ℤ}
   refine ⟨hW_diff, fun hnotB => ?_⟩
   -- Express `fderiv W z` as `fderiv U z - fderiv V z`
   have hzQ1 := hzQ.1; have hzQ2 := hzQ.2
-  simp only [t0] at hzQ1 hzQ2
   have hfW : fderiv ℝ (Function.uncurry sol.W) z =
       fderiv ℝ (Function.uncurry sol.U) z - fderiv ℝ (Function.uncurry sol.V) z :=
     (hUd.hasFDerivAt.sub hVd.hasFDerivAt).fderiv
@@ -578,34 +555,34 @@ theorem gap_decay_outside_B {R T m : ℝ} {km : ℤ}
       fderiv ℝ (Function.uncurry sol.U) z v - fderiv ℝ (Function.uncurry sol.V) z v := fun v => by
     rw [hfW]; rfl
   rw [hfW_eval (1, 0), hfW_eval (0, 1)]
-  -- By symmetry on `{s + p > R + P}`, `U z.1 z.2 = U z.2 z.1` and `V z.1 z.2 = V z.2 z.1`,
+  -- By symmetry on `{s + p ≥ 0}`, `U z.1 z.2 = U z.2 z.1` and `V z.1 z.2 = V z.2 z.1`,
   -- and `fderiv U z (1, 0) = fderiv U z.swap (0, 1)`, `fderiv V z (1, 0) = fderiv V z.swap (0, 1)`
-  let Ω : Set (ℝ × ℝ) := { w : ℝ × ℝ | R + sol.P < w.1 + w.2 }
+  let Ω : Set (ℝ × ℝ) := { w : ℝ × ℝ | 0 < w.1 + w.2 }
   have hΩ_open : IsOpen Ω := isOpen_lt continuous_const (continuous_fst.add continuous_snd)
-  have hzΩ : z ∈ Ω := by show R + sol.P < z.1 + z.2; linarith [hzQ1.1, hzQ2.1]
-  have hU_sym_z : sol.U z.1 z.2 = sol.U z.2 z.1 := sol.envelope_symmetry_U hR hzΩ
-  have hV_sym_z : sol.V z.1 z.2 = sol.V z.2 z.1 := sol.envelope_symmetry_V hR hzΩ
+  have hzΩ : z ∈ Ω := by show 0 < z.1 + z.2; linarith [hzQ1.1, hzQ2.1]
+  have hU_sym_z : sol.U z.1 z.2 = sol.U z.2 z.1 := sol.envelope_symmetry_U (le_of_lt hzΩ)
+  have hV_sym_z : sol.V z.1 z.2 = sol.V z.2 z.1 := sol.envelope_symmetry_V (le_of_lt hzΩ)
   have hU1_sw : fderiv ℝ (Function.uncurry sol.U) z (1, 0) =
       fderiv ℝ (Function.uncurry sol.U) z.swap (0, 1) :=
-    fderiv_fst_eq_swap_snd hΩ_open hzΩ (fun w hw => sol.envelope_symmetry_U hR hw) hUd hUd_sw
+    fderiv_fst_eq_swap_snd hΩ_open hzΩ (fun w hw => sol.envelope_symmetry_U (le_of_lt hw)) hUd hUd_sw
   have hV1_sw : fderiv ℝ (Function.uncurry sol.V) z (1, 0) =
       fderiv ℝ (Function.uncurry sol.V) z.swap (0, 1) :=
-    fderiv_fst_eq_swap_snd hΩ_open hzΩ (fun w hw => sol.envelope_symmetry_V hR hw) hVd hVd_sw
+    fderiv_fst_eq_swap_snd hΩ_open hzΩ (fun w hw => sol.envelope_symmetry_V (le_of_lt hw)) hVd hVd_sw
   -- `W_1 ≤ 0` and `W_2 ≤ 0` (from `W_antitone_fst` and `W_antitone_snd`)
   have hW1_nonpos : fderiv ℝ (Function.uncurry sol.U) z (1, 0) -
       fderiv ℝ (Function.uncurry sol.V) z (1, 0) ≤ 0 := by
     have hdW1 : HasDerivAt (fun r => sol.W r z.2)
         (fderiv ℝ (Function.uncurry sol.W) z (1, 0)) z.1 :=
       hasDerivAt_fst_of_hasFDerivAt hW_diff.hasFDerivAt
-    have hanti : AntitoneOn (fun r => sol.W r z.2) (Ioi (R + sol.P - z.2)) :=
-      sol.W_antitone_fst hR
+    have hanti : AntitoneOn (fun r => sol.W r z.2) (Ici (-z.2)) :=
+      sol.W_antitone_fst
     have hle : fderiv ℝ (Function.uncurry sol.W) z (1, 0) ≤ 0 := by
       have hlim : ∀ᶠ r in 𝓝[>] z.1, slope (fun r => sol.W r z.2) z.1 r ≤ 0 := by
         filter_upwards [self_mem_nhdsWithin] with r hr
         rw [slope_def_field]
         exact div_nonpos_of_nonpos_of_nonneg
-          (sub_nonpos.mpr (hanti (by show R + sol.P - z.2 < z.1; linarith [hzQ1.1, hzQ2.1])
-            (by show R + sol.P - z.2 < r; linarith [hzQ1.1, hzQ2.1, mem_Ioi.mp hr]) (mem_Ioi.mp hr).le))
+          (sub_nonpos.mpr (hanti (by show -z.2 ≤ z.1; linarith [hzQ1.1, hzQ2.1])
+            (by show -z.2 ≤ r; linarith [hzQ1.1, hzQ2.1, mem_Ioi.mp hr]) (mem_Ioi.mp hr).le))
           (sub_nonneg.mpr (mem_Ioi.mp hr).le)
       have ht : Tendsto (slope (fun r => sol.W r z.2) z.1) (𝓝[>] z.1)
           (𝓝 (fderiv ℝ (Function.uncurry sol.W) z (1, 0))) :=
@@ -616,14 +593,14 @@ theorem gap_decay_outside_B {R T m : ℝ} {km : ℤ}
       fderiv ℝ (Function.uncurry sol.V) z (0, 1) ≤ 0 := by
     have hdW2 : HasDerivAt (sol.W z.1) (fderiv ℝ (Function.uncurry sol.W) z (0, 1)) z.2 :=
       hasDerivAt_snd_of_hasFDerivAt hW_diff.hasFDerivAt
-    have hanti : AntitoneOn (sol.W z.1) (Ioi (R - z.1)) := sol.W_antitone_snd hR
+    have hanti : AntitoneOn (sol.W z.1) (Ici (-z.1)) := sol.W_antitone_snd
     have hle : fderiv ℝ (Function.uncurry sol.W) z (0, 1) ≤ 0 := by
       have hlim : ∀ᶠ q in 𝓝[>] z.2, slope (sol.W z.1) z.2 q ≤ 0 := by
         filter_upwards [self_mem_nhdsWithin] with q hq
         rw [slope_def_field]
         exact div_nonpos_of_nonpos_of_nonneg
-          (sub_nonpos.mpr (hanti (by show R - z.1 < z.2; linarith [hzQ1.1, hzQ2.1, sol.hP_pos])
-            (by show R - z.1 < q; linarith [hzQ1.1, hzQ2.1, sol.hP_pos, mem_Ioi.mp hq]) (mem_Ioi.mp hq).le))
+          (sub_nonpos.mpr (hanti (by show -z.1 ≤ z.2; linarith [hzQ1.1, hzQ2.1])
+            (by show -z.1 ≤ q; linarith [hzQ1.1, hzQ2.1, mem_Ioi.mp hq]) (mem_Ioi.mp hq).le))
           (sub_nonneg.mpr (mem_Ioi.mp hq).le)
       have ht : Tendsto (slope (sol.W z.1) z.2) (𝓝[>] z.2)
           (𝓝 (fderiv ℝ (Function.uncurry sol.W) z (0, 1))) :=
@@ -631,30 +608,31 @@ theorem gap_decay_outside_B {R T m : ℝ} {km : ℤ}
       exact le_of_tendsto ht hlim
     simpa [hfW] using hle
   -- Envelope bounds at `z` and `z.swap`, and strict positivity `V < U`
-  have hbnd_sp := sol.V_le_A_le_U (s := z.1) (p := z.2) hsS (by linarith [hzQ1.1, hzQ2.1, sol.hP_pos, hR_pos])
-  have hbnd_ps := sol.V_le_A_le_U (s := z.2) (p := z.1) hpS (by linarith [hzQ1.1, hzQ2.1, sol.hP_pos, hR_pos])
+  have hT0 : 0 < T := by linarith [hzQ1.1, hzQ1.2]
+  have hbnd_sp := sol.V_le_A_le_U (s := z.1) (p := z.2) hsS (by linarith [hzQ1.1, hzQ2.1])
+  have hbnd_ps := sol.V_le_A_le_U (s := z.2) (p := z.1) hpS (by linarith [hzQ1.1, hzQ2.1])
   have hW_sp_pos : sol.V z.1 z.2 < sol.U z.1 z.2 := by
     have h1 : sol.W (T + m) (T - m) ≤ sol.W (T + m) z.2 :=
-      sol.W_antitone_snd hR (by show R - (T + m) < z.2; linarith [hzQ1.1, hzQ2.1, sol.hP_pos])
-        (by show R - (T + m) < T - m; linarith [hzQ1.1, hzQ2.2, sol.hP_pos]) hzQ2.2.le
+      sol.W_antitone_snd (by show -(T + m) ≤ z.2; linarith [hzQ1.1, hzQ2.1])
+        (by show -(T + m) ≤ T - m; linarith [hzQ1.1, hzQ2.2]) hzQ2.2.le
     have h2 : sol.W (T + m) z.2 ≤ sol.W z.1 z.2 :=
-      sol.W_antitone_fst hR (by show R + sol.P - z.2 < z.1; linarith [hzQ1.1, hzQ2.1])
-        (by show R + sol.P - z.2 < T + m; linarith [hzQ1.2, hzQ2.1]) hzQ1.2.le
+      sol.W_antitone_fst (by show -z.2 ≤ z.1; linarith [hzQ1.1, hzQ2.1])
+        (by show -z.2 ≤ T + m; linarith [hzQ1.2, hzQ2.1]) hzQ1.2.le
     unfold W at h1 h2 hW_pos; linarith
   -- Contact membership implications: `A(s, p) = V(s, p) → s ∈ SV`, `A(p, s) = U(p, s) → p + 2m ∈ SU`, etc.
   have hmem_SV : sol.A z.1 z.2 = sol.V z.1 z.2 → z.1 ∈ SV := fun heq => by
     refine ⟨⟨hzQ.1, hsS⟩, ?_⟩
-    have hanti := sol.A_sub_V_antitone hR hsS
-      (by show R - z.1 < z.2; linarith [hzQ1.1, hzQ2.1, sol.hP_pos])
-      (by show R - z.1 < T - m; linarith [hzQ1.1, hzQ2.2, sol.hP_pos]) hzQ2.2.le
-    have hge := (sol.V_le_A_le_U (s := z.1) (p := T - m) hsS (by linarith [hzQ1.1, hzQ2.2, sol.hP_pos, hR_pos])).1
+    have hanti := sol.A_sub_V_antitone hsS
+      (by show -z.1 ≤ z.2; linarith [hzQ1.1, hzQ2.1])
+      (by show -z.1 ≤ T - m; linarith [hzQ1.1, hzQ2.2]) hzQ2.2.le
+    have hge := (sol.V_le_A_le_U (s := z.1) (p := T - m) hsS (by linarith [hzQ1.1, hzQ2.2])).1
     linarith
   have hmem_SU : sol.A z.1 z.2 = sol.U z.1 z.2 → z.1 ∈ SU := fun heq => by
     refine ⟨⟨hzQ.1, hsS⟩, ?_⟩
-    have hanti := sol.U_sub_A_antitone hR hsS
-      (by show R - z.1 < z.2; linarith [hzQ1.1, hzQ2.1, sol.hP_pos])
-      (by show R - z.1 < T - m; linarith [hzQ1.1, hzQ2.2, sol.hP_pos]) hzQ2.2.le
-    have hle := (sol.V_le_A_le_U (s := z.1) (p := T - m) hsS (by linarith [hzQ1.1, hzQ2.2, sol.hP_pos, hR_pos])).2
+    have hanti := sol.U_sub_A_antitone hsS
+      (by show -z.1 ≤ z.2; linarith [hzQ1.1, hzQ2.1])
+      (by show -z.1 ≤ T - m; linarith [hzQ1.1, hzQ2.2]) hzQ2.2.le
+    have hle := (sol.V_le_A_le_U (s := z.1) (p := T - m) hsS (by linarith [hzQ1.1, hzQ2.2])).2
     linarith
   have hp2m_S : z.2 + 2 * m ∈ sol.S := by rw [hm]; exact sol.hS_per z.2 km hpS
   have hmem_SV_p : sol.A z.2 z.1 = sol.V z.2 z.1 → z.2 + 2 * m ∈ SV := fun heq => by
@@ -665,12 +643,12 @@ theorem gap_decay_outside_B {R T m : ℝ} {km : ℤ}
       rw [hm]; exact sol.V_per z.2 z.1 km
     have hanti : sol.A (z.2 + 2 * m) (T - m) - sol.V (z.2 + 2 * m) (T - m) ≤
         sol.A (z.2 + 2 * m) (z.1 - 2 * m) - sol.V (z.2 + 2 * m) (z.1 - 2 * m) :=
-      sol.A_sub_V_antitone hR hp2m_S
-        (by show R - (z.2 + 2 * m) < z.1 - 2 * m; linarith [hzQ1.1, hzQ2.1, sol.hP_pos])
-        (by show R - (z.2 + 2 * m) < T - m; linarith [hzQ1.1, hzQ1.2, hzQ2.1, sol.hP_pos])
+      sol.A_sub_V_antitone hp2m_S
+        (by show -(z.2 + 2 * m) ≤ z.1 - 2 * m; linarith [hzQ1.1, hzQ2.1])
+        (by show -(z.2 + 2 * m) ≤ T - m; linarith [hzQ1.1, hzQ1.2, hzQ2.1])
         (by linarith [hzQ1.2])
     have hge := (sol.V_le_A_le_U (s := z.2 + 2 * m) (p := T - m) hp2m_S
-      (by linarith [hzQ1.1, hzQ1.2, hzQ2.1, sol.hP_pos, hR_pos])).1
+      (by linarith [hzQ1.1, hzQ1.2, hzQ2.1])).1
     rw [hA_per, hV_per] at hanti
     linarith [hanti, hge, heq]
   have hmem_SU_p : sol.A z.2 z.1 = sol.U z.2 z.1 → z.2 + 2 * m ∈ SU := fun heq => by
@@ -681,12 +659,12 @@ theorem gap_decay_outside_B {R T m : ℝ} {km : ℤ}
       rw [hm]; exact sol.U_per z.2 z.1 km
     have hanti : sol.U (z.2 + 2 * m) (T - m) - sol.A (z.2 + 2 * m) (T - m) ≤
         sol.U (z.2 + 2 * m) (z.1 - 2 * m) - sol.A (z.2 + 2 * m) (z.1 - 2 * m) :=
-      sol.U_sub_A_antitone hR hp2m_S
-        (by show R - (z.2 + 2 * m) < z.1 - 2 * m; linarith [hzQ1.1, hzQ2.1, sol.hP_pos])
-        (by show R - (z.2 + 2 * m) < T - m; linarith [hzQ1.1, hzQ1.2, hzQ2.1, sol.hP_pos])
+      sol.U_sub_A_antitone hp2m_S
+        (by show -(z.2 + 2 * m) ≤ z.1 - 2 * m; linarith [hzQ1.1, hzQ2.1])
+        (by show -(z.2 + 2 * m) ≤ T - m; linarith [hzQ1.1, hzQ1.2, hzQ2.1])
         (by linarith [hzQ1.2])
     have hle := (sol.V_le_A_le_U (s := z.2 + 2 * m) (p := T - m) hp2m_S
-      (by linarith [hzQ1.1, hzQ1.2, hzQ2.1, sol.hP_pos, hR_pos])).2
+      (by linarith [hzQ1.1, hzQ1.2, hzQ2.1])).2
     rw [hA_per, hU_per] at hanti
     linarith [hanti, hle, heq]
   -- Now complete the exact 4-case split of Lemma 7!

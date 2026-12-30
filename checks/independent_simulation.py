@@ -11,12 +11,14 @@ def stop(P,L,Tmax):
     return last
 def ext(up,u1): return np.concatenate([up+u1,(up-u1)[::-1]])
 L=1.;n=1024;x=(np.arange(n)+.5)/n
-bound=lambda P:np.ptp(P)+min(np.ptp(P),L)+1.5*L
+bound=lambda P:np.ptp(P)+.5*L
 print("tents (slopes a,-b): T vs a+b")
 for a,b in [(1,1),(3,3),(.3,.3),(4,1),(6,2),(.75,.25),(9,3)]:
     xs=b/(a+b);P=ext(np.where(x<xs,a,-b),0*x);print(a,b,round(stop(P,L,40),4),a+b,bound(P))
 print("parabolas");
 for c in (.8,1.7,3.2,5.): print(c,round(stop(ext(c*(1-2*x),0*x),L,20),3),math.ceil(c-.5))
+print("constant velocity: c, simulated T, c+ceil(c-1/2)")
+for c in (.3,.6,1.,1.7,2.6): print(c,round(stop(ext(0*x,c+0*x),L,20),3),round(c+math.ceil(c-.5),3))
 rng=np.random.default_rng(1);worst=(-9,);w2=-9;n=128
 for t in range(6000):
     M=rng.choice([.05,.3,1,2,4]);kb=rng.choice([1,2,3,4,8,16,128]);

@@ -136,3 +136,13 @@ This document maintains a chronological record of our investigation, mathematica
 - Read Cabannes (1981) and Chapter III of Brézis (1972) and put both back into the list (now eleven works). The stopping time of triangular strings follows from Cabannes (1981), Section 4; Proposition 9 is a special case of his Section 3.
 - Renamed the Lean modules to `StringStopping` and `StringStoppingAlgebra` and shortened the statement on contributions; both projects and `ConsistencyCheck.lean` build again. No mathematical change.
 - Added the redacted session records with tool calls in `trace/full/` and corrected `trace/README.md` (2026-12-29, v1.0.1). Paper, programs and Lean code are unchanged.
+
+---
+
+## Entry 14 — 2026-12-30 — Version 1.1.0 (Claude Opus 5.6)
+- The reviewer of version 1.0.1 (u9lyfish; the review was assisted by OpenAI Codex) proved `T_stop <= osc(P0) + L/2` and gave the exact stopping time `c + L ceil(c/L - 1/2)` for `u0 = 0`, `u1 = c`, so that `L/2` is optimal: https://github.com/OpenRSI-Foundation/physics-commons/issues/14070#issuecomment-8197221360. Both are included with the reviewer's consent.
+- Checked the reviewer's proof line by line and derived the formula for constant velocity independently: no error found.
+- Rewrote Sections 3 to 5 of the paper. The rays are extended to times before their start, so the waiting time and the cutoff lemma of version 1.0 are gone. Proposition 8 now gives the exact time with the explicit solution; the old lower bound was removed.
+- Adapted the Lean project to the new proof and the algebra file to the new Proposition 8. The hypotheses in `Basic.lean` are unchanged. Both projects build, no `sorry`, only `propext`, `Classical.choice`, `Quot.sound`.
+- Programs: new bound and new envelopes in `verify_all.py`, search for a large `T_stop - osc(P0)` in `fast_search.c`, exact rational check of the solution in `constant_velocity_exact.py`.
+- A second check of the parts outside Lean (Claude, separate session) and a critical review of the new parts by Gemini Neon (web application) found no error in the result. Added after them: the uniqueness argument in Proposition 8 in full (energy identity by sine series), a remark that equality does not occur for constant velocity, and details on the joins of the stages.
