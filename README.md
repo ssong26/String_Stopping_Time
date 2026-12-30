@@ -1,7 +1,7 @@
 # An explicit upper bound for the stopping time of a string with dry friction
 
 Siyuan Song. Paper: [`paper/stopping_time.pdf`](paper/stopping_time.pdf), source [`paper/stopping_time.tex`](paper/stopping_time.tex).  
-DOI: [10.5281/zenodo.25766393](https://doi.org/10.5281/zenodo.25766393) (v1.0.1); all versions: [10.5281/zenodo.25766392](https://doi.org/10.5281/zenodo.25766392).  
+DOI: [10.5281/zenodo.25795563](https://doi.org/10.5281/zenodo.25795563) (v1.1.0); all versions: [10.5281/zenodo.25766392](https://doi.org/10.5281/zenodo.25766392).  
 Problem: [Physics Commons PC-90986](https://openrsi.foundation/openrsi-physics/commons/p/PC-090986/), the question listed there as still open.
 
 ## Result
